@@ -456,7 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Pho': 'Món nước', 'Bun thang': 'Món nước', 'Bun rieu': 'Món nước', 'Banh da cua': 'Món nước', 'Chao long': 'Món cháo',
                     'Bun cha': 'Món nướng', 'Cha ca La Vong': 'Món chiên', 'Banh tom Ho Tay': 'Món chiên', 'Bun dau mam tom': 'Món chấm',
                     'Banh cuon': 'Món hấp', 'Banh gio': 'Món hấp', 'Banh chung': 'Món bánh', 'Banh duc': 'Món bánh', 'Banh gai': 'Bánh ngọt',
-                    'Banh mi': 'Bánh mì', 'Xoi xeo': 'Món xôi', 'Com rang dua bo': 'Món rang', 'Nem chua': 'Món đặc sản'
+                    'Banh mi': 'Bánh mì', 'Xoi xeo': 'Món xôi', 'Com rang dua bo': 'Món rang', 'Nem chua': 'Món đặc sản', 'Nem ran': 'Món chiên'
                 };
                 resDishTypeTag.textContent = typeMap[data.dish_key] || 'Đặc sản miền Bắc';
             }

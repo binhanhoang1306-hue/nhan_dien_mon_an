@@ -50,7 +50,7 @@ if DISHES_INFO_PATH.exists():
 WATER_DISHES = {'Pho', 'Bun thang', 'Bun rieu', 'Banh da cua', 'Chao long'}
 CAKE_DISHES = {'Banh cuon', 'Banh chung', 'Banh gio', 'Banh duc', 'Banh gai', 'Banh mi'}
 RICE_DISHES = {'Xoi xeo', 'Com rang dua bo'}
-GRILLED_DISHES = {'Bun cha', 'Cha ca La Vong', 'Banh tom Ho Tay', 'Bun dau mam tom', 'Nem chua'}
+GRILLED_DISHES = {'Bun cha', 'Cha ca La Vong', 'Banh tom Ho Tay', 'Bun dau mam tom', 'Nem chua', 'Nem ran'}
 DISH_COUNTS = {
     'all': len(dishes_data),
     'nuoc': sum(name in WATER_DISHES for name in dishes_data),
@@ -86,7 +86,7 @@ def allowed_file(filename: str) -> bool:
 def index():
     """Trang chủ (Landing Page): Hero section, upload tương tác và 4 món tiêu biểu."""
     # Lấy 4 món tiêu biểu hiển thị trên trang chủ
-    sample_keys = ['Pho', 'Bun cha', 'Banh cuon', 'Cha ca La Vong']
+    sample_keys = ['Pho', 'Bun cha', 'Banh cuon', 'Nem ran']
     dishes_sample = {k: dishes_data[k] for k in sample_keys if k in dishes_data}
     if not dishes_sample and dishes_data:
         # Nếu không có đúng key trên, lấy 4 món đầu tiên

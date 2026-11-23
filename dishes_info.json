@@ -354,6 +354,29 @@
       "Nem chua phố Hàng Bông - Hà Nội"
     ]
   },
+  "Nem ran": {
+    "ten_tieng_viet": "Nem rán",
+    "mo_ta": "Nem rán là món cuốn truyền thống miền Bắc, dùng bánh tráng quấn nhân thịt lợn, miến, mộc nhĩ, cà rốt và trứng, sau đó chiên vàng giòn. Món thường được ăn kèm rau sống và nước mắm chua ngọt.",
+    "nguon_goc": "Đồng bằng Bắc Bộ",
+    "nguyen_lieu": [
+      "Bánh tráng",
+      "Thịt lợn băm",
+      "Miến",
+      "Mộc nhĩ",
+      "Cà rốt",
+      "Trứng gà",
+      "Hành khô",
+      "Nước mắm"
+    ],
+    "cach_thuong_thuc": "Ăn nóng, cuốn với rau sống hoặc bún, chấm nước mắm chua ngọt pha chanh, tỏi và ớt.",
+    "huong_vi": "Vỏ giòn rụm, nhân thơm béo, vị mặn ngọt hài hòa",
+    "calo_uoc_tinh": "220 kcal/100g",
+    "dia_chi_noi_tieng": [
+      "Nem rán phố Hàng Quạt - Hà Nội",
+      "Nem rán chợ Đồng Xuân - Hà Nội",
+      "Nem rán phố Hàng Bông - Hà Nội"
+    ]
+  },
   "Pho": {
     "ten_tieng_viet": "Phở",
     "mo_ta": "Phở là biểu tượng ẩm thực Việt Nam, đặc biệt phở Hà Nội với nước dùng trong, ngọt xương, bánh phở mềm, thịt bò tái/chín. Phở Bắc nổi tiếng thanh nhẹ, ít gia vị hơn phở Nam.",
