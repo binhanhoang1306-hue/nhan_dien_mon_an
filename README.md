@@ -27,6 +27,8 @@ python web\app.py
 
 Huấn luyện tải pretrained weights MobileNetV2 ImageNet nếu chưa có trong cache, dùng toàn bộ ảnh hợp lệ, loại bản trùng chính xác và bỏ các ảnh trùng nhưng mang nhãn mâu thuẫn; sau đó tạo `models/`, `data/features/`, `data/splits/` và các báo cáo CSV trong `reports/`. Các thư mục này được bỏ qua bởi Git. Trên máy mới, hãy chạy huấn luyện trước khi dùng chức năng nhận diện; nếu chưa có model, web vẫn mở được nhưng API trả lỗi dịch vụ chưa sẵn sàng thay vì trả kết quả giả.
 
+Ảnh tiền xử lý không được lưu thành bản sao: mỗi ảnh được sửa hướng EXIF, chuyển RGB, resize giữ tỉ lệ và đệm thành 224×224, sau đó cân bằng sáng bằng CLAHE trên kênh L của Lab. Ảnh đã xử lý chỉ tồn tại trong bộ nhớ để trích đặc trưng; `data/features/` chứa các vector đầu vào của mô hình, không phải ảnh.
+
 ## Thực nghiệm và biểu đồ
 
 `notebooks/04_modeling.py` chạy GridSearchCV phân tầng 3-fold trên dữ liệu train để đo ảnh hưởng của `C` và `gamma`. `notebooks/05_evaluation.py` chỉ vẽ từ các metric và ablation đã đo trên tập test, không chứa điểm số nhập tay. Chạy lại huấn luyện sẽ ghi đè các kết quả hiện tại.
