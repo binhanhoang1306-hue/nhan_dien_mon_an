@@ -95,18 +95,12 @@ def main():
     with open(SPLITS_DIR / "label_map.json", "w", encoding="utf-8") as f:
         json.dump(label_map_data, f, ensure_ascii=False, indent=2)
 
-    # Thu thập ảnh: lấy tối đa 250 ảnh/lớp (đủ đa dạng và chạy cực nhanh trên CPU)
+    # Thu thập toàn bộ ảnh trong dataset để mô hình được huấn luyện đầy đủ nhất
     items = []
-    MAX_PER_CLASS = 250
     for cls in classes:
         cls_dir = RAW_DATA_DIR / cls
         files = sorted(cls_dir.glob("*.jpg")) + sorted(cls_dir.glob("*.jpeg")) + sorted(cls_dir.glob("*.png"))
-        np.random.seed(42)
-        if len(files) > MAX_PER_CLASS:
-            selected = list(np.random.choice(files, size=MAX_PER_CLASS, replace=False))
-        else:
-            selected = files
-        for f in selected:
+        for f in files:
             items.append((str(f), class_to_idx[cls]))
 
     logger.info(f"Tổng số ảnh đưa vào huấn luyện mô hình Hybrid: {len(items)}")

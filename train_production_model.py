@@ -16,7 +16,7 @@ import joblib
 
 from sklearn.svm import SVC
 from sklearn.ensemble import RandomForestClassifier, VotingClassifier
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
 from sklearn.metrics import accuracy_score, f1_score
 
 from src.production_features import (
@@ -255,10 +255,16 @@ def main():
     )
 
     indices = np.arange(len(y))
-    train_indices, test_indices = train_test_split(
-        indices, test_size=0.20, stratify=y, random_state=42
+    train_indices, temp_indices = train_test_split(
+        indices, train_size=0.70, stratify=y, random_state=42
     )
-    y_train, y_test = y[train_indices], y[test_indices]
+    temp_y = y[temp_indices]
+    val_indices, test_indices = train_test_split(
+        temp_indices, test_size=0.50, stratify=temp_y, random_state=42
+    )
+    y_train, y_val, y_test = y[train_indices], y[val_indices], y[test_indices]
+    train_val_indices = np.concatenate([train_indices, val_indices])
+    y_train_val = y[train_val_indices]
     primary_groups = ("mobilenet", "color")
     baseline_groups = ("color", "hog", "lbp", "glcm")
     X_train = np.hstack([
@@ -267,7 +273,18 @@ def main():
     X_test = np.hstack([
         feature_groups[name][test_indices] for name in primary_groups
     ])
-    logger.info(f"Train: {len(X_train)} | Test: {len(X_test)}")
+    X_val = np.hstack([
+        feature_groups[name][val_indices] for name in primary_groups
+    ])
+    X_train_val = np.hstack([
+        feature_groups[name][train_val_indices] for name in primary_groups
+    ])
+    logger.info(
+        "Chia dữ liệu 70/15/15: Train=%s | Validation=%s | Test=%s",
+        len(X_train),
+        len(X_val),
+        len(X_test),
+    )
 
     logger.info("Fit StandardScaler + PCA trên tập train...")
     pipeline = FeaturePipeline(n_components=0.95)
@@ -275,11 +292,19 @@ def main():
     X_test_pca = pipeline.transform(X_test)
     logger.info(f"Số chiều sau PCA: {X_train_pca.shape[1]}")
 
-    logger.info("Huấn luyện SVM (RBF, C=10, gamma=scale, balanced)...")
+    logger.info("Huấn luyện SVM cố định (C=10, gamma=scale, balanced)...")
     started_at = time.time()
-    svm = SVC(C=10.0, kernel='rbf', gamma='scale', probability=True,
-              class_weight='balanced', random_state=42, cache_size=1000)
+    svm = SVC(
+        C=10.0,
+        kernel="rbf",
+        gamma="scale",
+        probability=True,
+        class_weight="balanced",
+        random_state=42,
+        cache_size=1000,
+    )
     svm.fit(X_train_pca, y_train)
+    svm_train_time = time.time() - started_at
     svm_train_time = time.time() - started_at
     svm_pred = svm.predict(X_test_pca)
     svm_acc = accuracy_score(y_test, svm_pred)
@@ -310,9 +335,13 @@ def main():
     logger.info("Huấn luyện Random Forest (200 trees, balanced)...")
     started_at = time.time()
     rf = RandomForestClassifier(
-        n_estimators=200, max_depth=25, min_samples_split=3,
-        max_features='sqrt', class_weight='balanced',
-        random_state=42, n_jobs=-1
+        n_estimators=200,
+        max_depth=25,
+        min_samples_split=3,
+        max_features="sqrt",
+        class_weight="balanced",
+        random_state=42,
+        n_jobs=-1,
     )
     rf.fit(X_train_pca, y_train)
     rf_train_time = time.time() - started_at
@@ -334,14 +363,48 @@ def main():
     vt_f1 = f1_score(y_test, vt_pred, average='macro')
     logger.info(f"Soft Voting Accuracy: {vt_acc * 100:.2f}% | F1-macro: {vt_f1 * 100:.2f}%")
 
+    logger.info("Huấn luyện lại pipeline và mô hình trên Train + Validation...")
+    final_pipeline = FeaturePipeline(n_components=0.95)
+    X_train_val_pca = final_pipeline.fit_transform(X_train_val)
+
+    final_svm = SVC(
+        C=10.0,
+        kernel="rbf",
+        gamma="scale",
+        probability=True,
+        class_weight="balanced",
+        random_state=42,
+        cache_size=1000,
+    )
+    final_svm.fit(X_train_val_pca, y_train_val)
+
+    final_rf = RandomForestClassifier(
+        n_estimators=200,
+        max_depth=25,
+        min_samples_split=3,
+        max_features="sqrt",
+        class_weight="balanced",
+        random_state=42,
+        n_jobs=-1,
+    )
+    final_rf.fit(X_train_val_pca, y_train_val)
+
+    final_voting = VotingClassifier(
+        estimators=[("svm", final_svm), ("rf", final_rf)],
+        voting="soft",
+        weights=[2, 1],
+        n_jobs=-1,
+    )
+    final_voting.fit(X_train_val_pca, y_train_val)
+
     logger.info("Lưu mô hình vào models/ ...")
-    joblib.dump(pipeline, MODELS_DIR / "feature_pipeline.joblib")
+    joblib.dump(final_pipeline, MODELS_DIR / "feature_pipeline.joblib")
     feature_extractor.save_weights(MODELS_DIR / "mobilenet_v2_features.pt")
     with (MODELS_DIR / "feature_config.json").open("w", encoding="utf-8") as file:
         json.dump(FEATURE_CONFIG, file, ensure_ascii=False, indent=2)
-    joblib.dump(svm, MODELS_DIR / "SVM.joblib")
-    joblib.dump(rf, MODELS_DIR / "RandomForest.joblib")
-    joblib.dump(voting, MODELS_DIR / "SoftVoting.joblib")
+    joblib.dump(final_svm, MODELS_DIR / "SVM.joblib")
+    joblib.dump(final_rf, MODELS_DIR / "RandomForest.joblib")
+    joblib.dump(final_voting, MODELS_DIR / "SoftVoting.joblib")
     with (MODELS_DIR / "training_times.json").open("w", encoding="utf-8") as file:
         json.dump({
             "SVM": svm_train_time,
