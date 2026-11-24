@@ -1,0 +1,16 @@
+{
+  "random_state": 42,
+  "augmentation": "one mild transformed variant per training image",
+  "svm": {
+    "C": 10.0,
+    "gamma": "scale"
+  },
+  "random_forest": {
+    "n_estimators": 200,
+    "max_depth": 25
+  },
+  "soft_voting_weights": [
+    1,
+    2
+  ]
+}

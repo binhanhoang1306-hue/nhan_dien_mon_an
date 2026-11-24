@@ -48,7 +48,7 @@ if DISHES_INFO_PATH.exists():
         dishes_data = all_dishes_data
 
 WATER_DISHES = {'Pho', 'Bun thang', 'Bun rieu', 'Banh da cua', 'Chao long'}
-CAKE_DISHES = {'Banh cuon', 'Banh chung', 'Banh gio', 'Banh duc', 'Banh gai', 'Banh mi'}
+CAKE_DISHES = {'Banh cuon', 'Banh chung', 'Banh gio', 'Banh duc', 'Banh gai'}
 RICE_DISHES = {'Xoi xeo', 'Com rang dua bo'}
 GRILLED_DISHES = {'Bun cha', 'Cha ca La Vong', 'Banh tom Ho Tay', 'Bun dau mam tom', 'Nem chua', 'Nem ran'}
 DISH_COUNTS = {

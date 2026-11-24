@@ -36,7 +36,7 @@
             {% if key in ['Pho', 'Bun thang', 'Bun rieu', 'Banh da cua', 'Chao long'] %}
                 {% set cat = 'nuoc' %}
                 {% set tag_text = 'Món nước' %}
-            {% elif key in ['Banh cuon', 'Banh chung', 'Banh gio', 'Banh duc', 'Banh gai', 'Banh mi'] %}
+            {% elif key in ['Banh cuon', 'Banh chung', 'Banh gio', 'Banh duc', 'Banh gai'] %}
                 {% set cat = 'banh' %}
                 {% set tag_text = 'Bánh truyền thống' %}
             {% elif key in ['Xoi xeo', 'Com rang dua bo'] %}
@@ -55,7 +55,7 @@
                 <img src="{{ url_for('static', filename='img/dishes/' + key + '.jpg') }}" 
                      alt="{{ dish.ten_tieng_viet }}" 
                      class="card-dish-full-img"
-                     onerror="this.src='{{ url_for('static', filename='img/hero-pho.jpg') }}'">
+                     data-fallback-src="{{ url_for('static', filename='img/hero-pho.jpg') }}">
                 <div class="card-dish-full-body">
                     <span class="card-dish-full-tag">{{ tag_text }} · {{ dish.nguon_goc.split(',')[0] }}</span>
                     <h3 class="card-dish-full-title">{{ dish.ten_tieng_viet }}</h3>

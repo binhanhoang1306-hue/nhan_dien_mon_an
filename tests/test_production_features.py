@@ -8,6 +8,7 @@ from PIL import Image
 
 from src.production_features import (
     FeaturePipeline,
+    augment_training_image,
     extract_features,
     extract_feature_groups,
     extract_hybrid_features,
@@ -51,6 +52,18 @@ class ProductionFeaturesTests(unittest.TestCase):
         self.assertEqual(from_path.shape, (224, 224, 3))
         self.assertEqual(from_path.dtype, np.uint8)
         np.testing.assert_array_equal(from_path, from_image)
+
+    def test_training_augmentation_is_reproducible_and_preserves_shape(self):
+        image = np.zeros((224, 224, 3), dtype=np.uint8)
+        image[40:180, 60:160] = (220, 100, 40)
+
+        first = augment_training_image(image, np.random.default_rng(42))
+        second = augment_training_image(image, np.random.default_rng(42))
+
+        self.assertEqual(first.shape, image.shape)
+        self.assertEqual(first.dtype, np.uint8)
+        np.testing.assert_array_equal(first, second)
+        self.assertFalse(np.array_equal(first, image))
 
     def test_feature_pipeline_joblib_round_trip(self):
         rng = np.random.default_rng(42)

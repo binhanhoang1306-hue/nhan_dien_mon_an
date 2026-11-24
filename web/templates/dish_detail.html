@@ -18,7 +18,7 @@
                      alt="{{ dish.ten_tieng_viet }}" 
                      class="img-thumb-left" 
                      style="height: 280px;"
-                     onerror="this.src='{{ url_for('static', filename='img/hero-pho.jpg') }}'">
+                     data-fallback-src="{{ url_for('static', filename='img/hero-pho.jpg') }}">
                 
                 <div class="tag-badge tag-red-soft mt-3 mb-2">ĐẶC TRƯNG MIỀN BẮC</div>
                 <h3 class="serif-font" style="font-size: 1.8rem; margin: 4px 0;">{{ dish.ten_tieng_viet }}</h3>

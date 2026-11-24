@@ -7,11 +7,13 @@
 1. Resize có padding, hiệu chỉnh sáng CLAHE.
 2. Ghép embedding 1.280 chiều từ MobileNetV2 ImageNet với histogram HSV 96 chiều.
 3. Fit `StandardScaler` và PCA 95% chỉ trên tập train; web nạp cùng extractor và pipeline đã huấn luyện.
-4. So sánh SVM, Random Forest và SoftVoting trên cùng tập test; dùng `class_weight="balanced"`.
+4. Chỉ tăng cường ảnh train bằng một biến thể nhẹ (lật, xoay/zoom, đổi sáng) cho mỗi ảnh gốc; validation và test không augmentation.
+5. Dùng validation để chọn tham số SVM, Random Forest và trọng số SoftVoting; chỉ dùng test để đánh giá cuối.
+6. Ghi báo cáo chất lượng ảnh để rà soát thủ công, không tự động loại ảnh chỉ vì bị nghi mờ hoặc lệch sáng.
 
 HSV + HOG + LBP + GLCM vẫn được trích xuất làm baseline truyền thống và được so sánh với pipeline chính trên cùng tập test. Các kết quả được ghi vào `reports/model_comparison.csv` và `reports/ablation_results.csv`.
 
-Các lớp được lấy từ thư mục con hiện có trong `dataset/Images`. Bộ dữ liệu hiện có 17 lớp; lớp Bánh mì không có trong repo và không được huấn luyện. Ảnh tải lên thử nghiệm trong `web/static/uploads` và các artifact huấn luyện không được đưa vào Git.
+Các lớp được lấy từ thư mục con hiện có trong `dataset/Images`. Ảnh tải lên thử nghiệm trong `web/static/uploads` và các artifact huấn luyện không được đưa vào Git.
 
 ## Cài đặt và chạy
 
@@ -25,7 +27,7 @@ python notebooks\05_evaluation.py
 python web\app.py
 ```
 
-Huấn luyện tải pretrained weights MobileNetV2 ImageNet nếu chưa có trong cache, dùng toàn bộ ảnh hợp lệ, loại bản trùng chính xác và bỏ các ảnh trùng nhưng mang nhãn mâu thuẫn; sau đó tạo `models/`, `data/features/`, `data/splits/` và các báo cáo CSV trong `reports/`. Các thư mục này được bỏ qua bởi Git. Trên máy mới, hãy chạy huấn luyện trước khi dùng chức năng nhận diện; nếu chưa có model, web vẫn mở được nhưng API trả lỗi dịch vụ chưa sẵn sàng thay vì trả kết quả giả.
+Huấn luyện tải pretrained weights MobileNetV2 ImageNet nếu chưa có trong cache, loại bản trùng chính xác và bỏ các ảnh trùng nhưng mang nhãn mâu thuẫn. Ảnh được chia train/validation/test trước khi augmentation; các danh sách split lưu ở `data/splits/`, còn báo cáo ảnh hỏng, nhỏ, mờ hoặc quá sáng/tối lưu ở `reports/dataset_quality_audit.csv` để người dùng rà soát. Các tham số đã chọn được ghi ở `models/training_config.json`. Sau đó tạo `models/`, `data/features/` và các báo cáo CSV trong `reports/`. Các thư mục này được bỏ qua bởi Git. Trên máy mới, hãy chạy huấn luyện trước khi dùng chức năng nhận diện; nếu chưa có model, web vẫn mở được nhưng API trả lỗi dịch vụ chưa sẵn sàng thay vì trả kết quả giả.
 
 Ảnh tiền xử lý không được lưu thành bản sao: mỗi ảnh được sửa hướng EXIF, chuyển RGB, resize giữ tỉ lệ và đệm thành 224×224, sau đó cân bằng sáng bằng CLAHE trên kênh L của Lab. Ảnh đã xử lý chỉ tồn tại trong bộ nhớ để trích đặc trưng; `data/features/` chứa các vector đầu vào của mô hình, không phải ảnh.
 

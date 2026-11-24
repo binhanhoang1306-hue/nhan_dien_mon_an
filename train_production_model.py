@@ -11,18 +11,21 @@ import csv
 import hashlib
 from pathlib import Path
 
+import cv2
 import numpy as np
 import joblib
+from PIL import Image, ImageOps
 
 from sklearn.svm import SVC
 from sklearn.ensemble import RandomForestClassifier, VotingClassifier
-from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
+from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, f1_score
 
 from src.production_features import (
     FEATURE_CONFIG,
     FeaturePipeline,
     MobileNetV2FeatureExtractor,
+    augment_training_image,
     extract_feature_groups,
     preprocess_image,
 )
@@ -96,11 +99,73 @@ def collect_training_items(raw_data_dir):
     return classes, class_to_idx, items
 
 
-def extract_dataset_features(items, feature_extractor, batch_size=32):
+def audit_training_images(items, output_csv):
+    """Write an image-quality audit for human review without silently dropping data."""
+    records = []
+    for path, label in items:
+        flags = []
+        width = height = None
+        brightness = blur_variance = None
+        try:
+            with Image.open(path) as source:
+                image = np.asarray(
+                    ImageOps.exif_transpose(source).convert("RGB")
+                )
+            height, width = image.shape[:2]
+            if width < 100 or height < 100:
+                flags.append("too_small")
+            gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+            blur_variance = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+            brightness = float(
+                np.mean(cv2.cvtColor(image, cv2.COLOR_RGB2HSV)[:, :, 2])
+            )
+            if blur_variance < 80.0:
+                flags.append("possibly_blurry")
+            if brightness < 35.0:
+                flags.append("possibly_too_dark")
+            elif brightness > 225.0:
+                flags.append("possibly_too_bright")
+        except (OSError, ValueError, Image.DecompressionBombError) as error:
+            flags.append("unreadable")
+            logger.warning("Không thể kiểm tra ảnh %s: %s", path, error)
+
+        records.append({
+            "path": str(path),
+            "class_name": Path(path).parent.name,
+            "label": int(label),
+            "width": width,
+            "height": height,
+            "brightness_mean": brightness,
+            "laplacian_variance": blur_variance,
+            "flags": ";".join(flags),
+        })
+
+    output_csv.parent.mkdir(parents=True, exist_ok=True)
+    with output_csv.open("w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.DictWriter(file, fieldnames=[
+            "path",
+            "class_name",
+            "label",
+            "width",
+            "height",
+            "brightness_mean",
+            "laplacian_variance",
+            "flags",
+        ])
+        writer.writeheader()
+        writer.writerows(records)
+    logger.info("Đã ghi báo cáo kiểm tra chất lượng ảnh: %s", output_csv)
+    return records
+
+
+def extract_dataset_features(
+    items, feature_extractor, batch_size=32, augment=False, random_state=42
+):
     """Extract primary and baseline features from the same valid image set."""
     group_names = ("mobilenet", "color", "hog", "lbp", "glcm")
     feature_lists = {name: [] for name in group_names}
     labels = []
+    rng = np.random.default_rng(random_state)
 
     for batch_start in range(0, len(items), batch_size):
         batch = items[batch_start:batch_start + batch_size]
@@ -115,6 +180,9 @@ def extract_dataset_features(items, feature_extractor, batch_size=32):
             if image is not None:
                 images.append(image)
                 batch_labels.append(label)
+                if augment:
+                    images.append(augment_training_image(image, rng))
+                    batch_labels.append(label)
 
         if not images:
             continue
@@ -138,6 +206,66 @@ def extract_dataset_features(items, feature_extractor, batch_size=32):
         for name, values in feature_lists.items()
     }
     return feature_groups, np.asarray(labels, dtype=np.int64)
+
+
+def select_svm_parameters(X_train, y_train, X_val, y_val):
+    """Choose SVM hyperparameters on validation data, never on the test set."""
+    best_score = -1.0
+    best_params = None
+    for c_value in (1.0, 10.0, 50.0):
+        for gamma in ("scale", "auto"):
+            candidate = SVC(
+                C=c_value,
+                kernel="rbf",
+                gamma=gamma,
+                class_weight="balanced",
+                random_state=42,
+                cache_size=1000,
+            )
+            candidate.fit(X_train, y_train)
+            score = f1_score(
+                y_val, candidate.predict(X_val), average="macro", zero_division=0
+            )
+            if score > best_score:
+                best_score = score
+                best_params = {"C": c_value, "gamma": gamma}
+    logger.info(
+        "SVM validation F1-macro=%.4f, tham số=%s", best_score, best_params
+    )
+    return best_params
+
+
+def select_random_forest_parameters(X_train, y_train, X_val, y_val):
+    """Choose a small Random Forest grid using the validation split."""
+    best_score = -1.0
+    best_params = None
+    for n_estimators in (100, 200):
+        for max_depth in (15, 25):
+            candidate = RandomForestClassifier(
+                n_estimators=n_estimators,
+                max_depth=max_depth,
+                min_samples_split=3,
+                max_features="sqrt",
+                class_weight="balanced",
+                random_state=42,
+                n_jobs=-1,
+            )
+            candidate.fit(X_train, y_train)
+            score = f1_score(
+                y_val, candidate.predict(X_val), average="macro", zero_division=0
+            )
+            if score > best_score:
+                best_score = score
+                best_params = {
+                    "n_estimators": n_estimators,
+                    "max_depth": max_depth,
+                }
+    logger.info(
+        "Random Forest validation F1-macro=%.4f, tham số=%s",
+        best_score,
+        best_params,
+    )
+    return best_params
 
 
 def run_ablation_study(
@@ -214,8 +342,41 @@ def main():
         raise FileNotFoundError(f"Không tìm thấy dataset: {RAW_DATA_DIR}")
 
     classes, class_to_idx, items = collect_training_items(RAW_DATA_DIR)
+    audit_records = audit_training_images(
+        items, REPORTS_DIR / "dataset_quality_audit.csv"
+    )
+    unreadable_paths = {
+        record["path"]
+        for record in audit_records
+        if "unreadable" in record["flags"]
+    }
+    if unreadable_paths:
+        items = [
+            item for item in items if item[0] not in unreadable_paths
+        ]
+        remaining_labels = {label for _, label in items}
+        old_classes = classes
+        old_class_to_idx = class_to_idx
+        classes = [
+            class_name
+            for class_name in old_classes
+            if old_class_to_idx[class_name] in remaining_labels
+        ]
+        class_to_idx = {
+            class_name: index for index, class_name in enumerate(classes)
+        }
+        old_idx_to_class = {
+            index: class_name for class_name, index in old_class_to_idx.items()
+        }
+        items = [
+            (path, class_to_idx[old_idx_to_class[label]])
+            for path, label in items
+        ]
     if len(classes) < 2:
-        raise ValueError(f"Cần ít nhất 2 lớp ảnh để huấn luyện, chỉ tìm thấy {len(classes)}.")
+        raise ValueError(
+            "Cần ít nhất 2 lớp ảnh đọc được để huấn luyện, "
+            f"chỉ tìm thấy {len(classes)}."
+        )
     idx_to_class = {i: cls for i, cls in enumerate(classes)}
 
     label_map_data = {
@@ -236,37 +397,69 @@ def main():
     underrepresented_classes = [
         classes[index]
         for index, sample_count in enumerate(samples_per_class)
-        if sample_count < 2
+        if sample_count < 7
     ]
     if underrepresented_classes:
         raise ValueError(
-            "Cần ít nhất 2 ảnh duy nhất mỗi lớp để chia train/test: "
+            "Cần ít nhất 7 ảnh duy nhất mỗi lớp để chia train/validation/test "
+            "theo tỷ lệ 70/15/15: "
             + ", ".join(underrepresented_classes)
         )
+
+    item_labels = np.asarray([label for _, label in items], dtype=np.int64)
+    train_items, temp_items = train_test_split(
+        items,
+        train_size=0.70,
+        stratify=item_labels,
+        random_state=42,
+    )
+    temp_labels = np.asarray([label for _, label in temp_items], dtype=np.int64)
+    val_items, test_items = train_test_split(
+        temp_items,
+        test_size=0.50,
+        stratify=temp_labels,
+        random_state=42,
+    )
+    for split_name, split_items in (
+        ("train", train_items),
+        ("validation", val_items),
+        ("test", test_items),
+    ):
+        split_path = SPLITS_DIR / f"{split_name}.csv"
+        with split_path.open("w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.DictWriter(file, fieldnames=["path", "label"])
+            writer.writeheader()
+            writer.writerows(
+                {"path": path, "label": int(label)}
+                for path, label in split_items
+            )
 
     logger.info("Đang khởi tạo bộ trích đặc trưng MobileNetV2...")
     t0 = time.time()
     feature_extractor = MobileNetV2FeatureExtractor(device="cpu")
-    feature_groups, y = extract_dataset_features(items, feature_extractor)
-    logger.info(
-        "Trích đặc trưng xong trong %.1fs. Kích thước: %s",
-        time.time() - t0,
-        {name: features.shape for name, features in feature_groups.items()},
+    train_groups, y_train = extract_dataset_features(
+        train_items, feature_extractor, augment=True, random_state=42
     )
+    val_groups, y_val = extract_dataset_features(val_items, feature_extractor)
+    test_groups, y_test = extract_dataset_features(test_items, feature_extractor)
+    logger.info("Trích đặc trưng xong trong %.1fs.", time.time() - t0)
 
-    indices = np.arange(len(y))
-    train_indices, temp_indices = train_test_split(
-        indices, train_size=0.70, stratify=y, random_state=42
-    )
-    temp_y = y[temp_indices]
-    val_indices, test_indices = train_test_split(
-        temp_indices, test_size=0.50, stratify=temp_y, random_state=42
-    )
-    y_train, y_val, y_test = y[train_indices], y[val_indices], y[test_indices]
-    train_val_indices = np.concatenate([train_indices, val_indices])
-    y_train_val = y[train_val_indices]
     primary_groups = ("mobilenet", "color")
     baseline_groups = ("color", "hog", "lbp", "glcm")
+    feature_groups = {
+        name: np.concatenate(
+            (train_groups[name], val_groups[name], test_groups[name]), axis=0
+        )
+        for name in train_groups
+    }
+    train_indices = np.arange(len(y_train))
+    val_start = len(y_train)
+    val_indices = np.arange(val_start, val_start + len(y_val))
+    test_start = val_start + len(y_val)
+    test_indices = np.arange(test_start, test_start + len(y_test))
+    train_val_indices = np.concatenate((train_indices, val_indices))
+    y_train_val = np.concatenate((y_train, y_val))
+
     X_train = np.hstack([
         feature_groups[name][train_indices] for name in primary_groups
     ])
@@ -289,22 +482,30 @@ def main():
     logger.info("Fit StandardScaler + PCA trên tập train...")
     pipeline = FeaturePipeline(n_components=0.95)
     X_train_pca = pipeline.fit_transform(X_train)
+    X_val_pca = pipeline.transform(X_val)
     X_test_pca = pipeline.transform(X_test)
     logger.info(f"Số chiều sau PCA: {X_train_pca.shape[1]}")
 
-    logger.info("Huấn luyện SVM cố định (C=10, gamma=scale, balanced)...")
+    logger.info("Chọn siêu tham số bằng tập validation...")
+    svm_params = select_svm_parameters(
+        X_train_pca, y_train, X_val_pca, y_val
+    )
+    rf_params = select_random_forest_parameters(
+        X_train_pca, y_train, X_val_pca, y_val
+    )
+
+    logger.info("Huấn luyện SVM với tham số đã chọn...")
     started_at = time.time()
     svm = SVC(
-        C=10.0,
+        C=svm_params["C"],
         kernel="rbf",
-        gamma="scale",
+        gamma=svm_params["gamma"],
         probability=True,
         class_weight="balanced",
         random_state=42,
         cache_size=1000,
     )
     svm.fit(X_train_pca, y_train)
-    svm_train_time = time.time() - started_at
     svm_train_time = time.time() - started_at
     svm_pred = svm.predict(X_test_pca)
     svm_acc = accuracy_score(y_test, svm_pred)
@@ -332,11 +533,11 @@ def main():
     baseline_svm.fit(baseline_X_train_pca, y_train)
     baseline_pred = baseline_svm.predict(baseline_X_test_pca)
 
-    logger.info("Huấn luyện Random Forest (200 trees, balanced)...")
+    logger.info("Huấn luyện Random Forest với tham số đã chọn...")
     started_at = time.time()
     rf = RandomForestClassifier(
-        n_estimators=200,
-        max_depth=25,
+        n_estimators=rf_params["n_estimators"],
+        max_depth=rf_params["max_depth"],
         min_samples_split=3,
         max_features="sqrt",
         class_weight="balanced",
@@ -350,11 +551,33 @@ def main():
     rf_f1 = f1_score(y_test, rf_pred, average='macro')
     logger.info(f"Random Forest Accuracy: {rf_acc * 100:.2f}% | F1-macro: {rf_f1 * 100:.2f}%")
 
-    logger.info("Kết hợp Soft Voting Ensemble (SVM:2 + RF:1)...")
+    best_voting_weights = (1, 1)
+    best_voting_score = -1.0
+    svm_val_probabilities = svm.predict_proba(X_val_pca)
+    rf_val_probabilities = rf.predict_proba(X_val_pca)
+    for candidate_weights in ((1, 1), (2, 1), (1, 2)):
+        probabilities = (
+            candidate_weights[0] * svm_val_probabilities
+            + candidate_weights[1] * rf_val_probabilities
+        ) / sum(candidate_weights)
+        candidate_predictions = svm.classes_[np.argmax(probabilities, axis=1)]
+        score = f1_score(
+            y_val, candidate_predictions, average="macro", zero_division=0
+        )
+        if score > best_voting_score:
+            best_voting_score = score
+            best_voting_weights = candidate_weights
+    logger.info(
+        "SoftVoting validation F1-macro=%.4f, trọng số=%s",
+        best_voting_score,
+        best_voting_weights,
+    )
+
+    logger.info("Kết hợp Soft Voting Ensemble (trọng số chọn trên validation)...")
     started_at = time.time()
     voting = VotingClassifier(
         estimators=[('svm', svm), ('rf', rf)],
-        voting='soft', weights=[2, 1], n_jobs=-1
+        voting='soft', weights=list(best_voting_weights), n_jobs=-1
     )
     voting.fit(X_train_pca, y_train)
     voting_train_time = time.time() - started_at
@@ -368,9 +591,9 @@ def main():
     X_train_val_pca = final_pipeline.fit_transform(X_train_val)
 
     final_svm = SVC(
-        C=10.0,
+        C=svm_params["C"],
         kernel="rbf",
-        gamma="scale",
+        gamma=svm_params["gamma"],
         probability=True,
         class_weight="balanced",
         random_state=42,
@@ -379,8 +602,8 @@ def main():
     final_svm.fit(X_train_val_pca, y_train_val)
 
     final_rf = RandomForestClassifier(
-        n_estimators=200,
-        max_depth=25,
+        n_estimators=rf_params["n_estimators"],
+        max_depth=rf_params["max_depth"],
         min_samples_split=3,
         max_features="sqrt",
         class_weight="balanced",
@@ -392,7 +615,7 @@ def main():
     final_voting = VotingClassifier(
         estimators=[("svm", final_svm), ("rf", final_rf)],
         voting="soft",
-        weights=[2, 1],
+        weights=list(best_voting_weights),
         n_jobs=-1,
     )
     final_voting.fit(X_train_val_pca, y_train_val)
@@ -411,6 +634,14 @@ def main():
             "RandomForest": rf_train_time,
             "SoftVoting": voting_train_time,
         }, file, indent=2)
+    with (MODELS_DIR / "training_config.json").open("w", encoding="utf-8") as file:
+        json.dump({
+            "random_state": 42,
+            "augmentation": "one mild transformed variant per training image",
+            "svm": svm_params,
+            "random_forest": rf_params,
+            "soft_voting_weights": list(best_voting_weights),
+        }, file, ensure_ascii=False, indent=2)
 
     # Lưu features để phân tích
     np.save(FEATURES_DIR / "X_train.npy", X_train_pca)

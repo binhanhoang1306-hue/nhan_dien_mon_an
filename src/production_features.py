@@ -114,6 +114,28 @@ def preprocess_image(img_path_or_rgb, target_size=224):
     )
 
 
+def augment_training_image(image_rgb, rng):
+    """Create a mild, reproducible training-only image variation."""
+    image = np.asarray(image_rgb)
+    height, width = image.shape[:2]
+
+    if rng.random() < 0.5:
+        image = cv2.flip(image, 1)
+
+    angle = float(rng.uniform(-12.0, 12.0))
+    scale = float(rng.uniform(0.9, 1.1))
+    transform = cv2.getRotationMatrix2D((width / 2, height / 2), angle, scale)
+    image = cv2.warpAffine(
+        image,
+        transform,
+        (width, height),
+        borderMode=cv2.BORDER_REFLECT,
+    )
+
+    brightness = float(rng.uniform(0.85, 1.15))
+    return np.clip(image.astype(np.float32) * brightness, 0, 255).astype(np.uint8)
+
+
 def extract_feature_groups(enhanced_rgb):
     gray = cv2.cvtColor(enhanced_rgb, cv2.COLOR_RGB2GRAY)
     hog_features = hog(
