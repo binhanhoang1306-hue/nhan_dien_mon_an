@@ -9,9 +9,9 @@ from unittest.mock import Mock, patch
 
 from src.dataset_source import (
     _find_image_root,
-    _safe_extract_zip,
     resolve_training_data_dir,
 )
+from src.archive_utils import safe_extract_zip
 
 
 class DatasetSourceTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class DatasetSourceTests(unittest.TestCase):
                 archive.writestr("dish_b/two.jpg", b"two")
 
             extraction_path = root / "extracted"
-            _safe_extract_zip(archive_path, extraction_path)
+            safe_extract_zip(archive_path, extraction_path)
 
             self.assertEqual(
                 _find_image_root(extraction_path),
@@ -49,7 +49,7 @@ class DatasetSourceTests(unittest.TestCase):
                 archive.writestr("../outside.jpg", b"unsafe")
 
             with self.assertRaises(ValueError):
-                _safe_extract_zip(archive_path, root / "extracted")
+                safe_extract_zip(archive_path, root / "extracted")
 
     def test_resolve_training_data_dir_downloads_and_unpacks_kaggle_zip(self):
         with tempfile.TemporaryDirectory() as temp_dir:

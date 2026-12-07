@@ -31,6 +31,19 @@ python web\app.py
 
 Huấn luyện tải pretrained weights MobileNetV2 ImageNet nếu chưa có trong cache, loại bản trùng chính xác và bỏ các ảnh trùng nhưng mang nhãn mâu thuẫn. Ảnh được chia train/validation/test trước khi augmentation; các danh sách split lưu ở `data/splits/`, còn báo cáo ảnh hỏng, nhỏ, mờ hoặc quá sáng/tối lưu ở `reports/dataset_quality_audit.csv` để người dùng rà soát. Các tham số đã chọn được ghi ở `models/training_config.json`. Sau đó tạo `models/`, `data/features/` và các báo cáo CSV trong `reports/`. Các thư mục này được bỏ qua bởi Git. Trên máy mới, hãy chạy huấn luyện trước khi dùng chức năng nhận diện; nếu chưa có model, web vẫn mở được nhưng API trả lỗi dịch vụ chưa sẵn sàng thay vì trả kết quả giả.
 
+## Chia sẻ model để chỉ chạy nhận diện
+
+Sau khi huấn luyện thành công, có thể đặt cache ra ổ D rồi đóng gói:
+
+```powershell
+$env:FOOD_DATA_CACHE = 'D:\Nhan_dien_mon_an_cache'
+python prepare_model_artifacts.py
+```
+
+Lệnh đóng gói nguyên trạng `SoftVoting.joblib`, feature pipeline, MobileNetV2 weights, feature config và label map thành `inference-artifacts.zip` trong thư mục cache. Tạo một Kaggle Dataset riêng tư (mặc định handle `bnhanhongth/group3-food-models`) và tải ZIP này lên; không thêm model vào dataset ảnh.
+
+Trên máy khác, cài `requirements.txt`, cấu hình Kaggle API credentials và cấp quyền đọc dataset model cho tài khoản đó. Có thể đặt cùng biến `FOOD_DATA_CACHE` để dữ liệu tải về nằm trên ổ D, sau đó chạy `python download_model_artifacts.py` để cài các file model rồi chạy `python web\app.py`. Không cần tải dataset ảnh hay chạy training. Nếu slug Kaggle khác mặc định, đặt biến `KAGGLE_MODEL_DATASET` thành `owner/dataset-slug`.
+
 Web dùng khóa phiên ngẫu nhiên tạm thời nếu chưa đặt `FLASK_SECRET_KEY`. Khi triển khai, hãy cấu hình biến môi trường này bằng giá trị bí mật riêng; chỉ bật chế độ debug cục bộ bằng `FLASK_DEBUG=1`.
 
 Ảnh tiền xử lý không được lưu thành bản sao: mỗi ảnh được sửa hướng EXIF, chuyển RGB, resize giữ tỉ lệ và đệm thành 224×224, sau đó cân bằng sáng bằng CLAHE trên kênh L của Lab. Ảnh đã xử lý chỉ tồn tại trong bộ nhớ để trích đặc trưng; `data/features/` chứa các vector đầu vào của mô hình, không phải ảnh.

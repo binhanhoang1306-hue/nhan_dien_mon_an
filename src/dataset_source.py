@@ -3,8 +3,9 @@
 import os
 import shutil
 import tempfile
-import zipfile
 from pathlib import Path
+
+from src.archive_utils import safe_extract_zip
 
 
 KAGGLE_DATASET_HANDLE = "bnhanhongth/group3-food-images"
@@ -43,19 +44,6 @@ def _find_image_root(root: Path) -> Path:
     raise FileNotFoundError(
         f"No class-folder image dataset found under: {root}"
     )
-
-
-def _safe_extract_zip(archive_path: Path, destination: Path) -> None:
-    destination.mkdir(parents=True, exist_ok=True)
-    resolved_destination = destination.resolve()
-    with zipfile.ZipFile(archive_path) as archive:
-        for member in archive.infolist():
-            target = (resolved_destination / member.filename).resolve()
-            if target != resolved_destination and resolved_destination not in target.parents:
-                raise ValueError(
-                    f"Unsafe path in dataset archive: {member.filename}"
-                )
-        archive.extractall(resolved_destination)
 
 
 def resolve_training_data_dir() -> Path:
@@ -100,7 +88,7 @@ def resolve_training_data_dir() -> Path:
         tempfile.mkdtemp(prefix="dataset-", dir=cache_parent)
     )
     try:
-        _safe_extract_zip(archives[0], temporary_path)
+        safe_extract_zip(archives[0], temporary_path)
         _find_image_root(temporary_path)
         temporary_path.replace(extracted_path)
     finally:

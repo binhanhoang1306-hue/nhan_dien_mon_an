@@ -7,7 +7,7 @@
   },
   "random_forest": {
     "n_estimators": 200,
-    "max_depth": 25
+    "max_depth": 15
   },
   "soft_voting_weights": [
     1,
