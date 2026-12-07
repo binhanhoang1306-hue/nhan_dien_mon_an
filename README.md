@@ -52,6 +52,8 @@ Web dùng khóa phiên ngẫu nhiên tạm thời nếu chưa đặt `FLASK_SECR
 
 `notebooks/04_modeling.py` chạy GridSearchCV phân tầng 3-fold trên dữ liệu train để đo ảnh hưởng của `C` và `gamma`. `notebooks/05_evaluation.py` chỉ vẽ từ các metric và ablation đã đo trên tập test, không chứa điểm số nhập tay. Chạy lại huấn luyện sẽ ghi đè các kết quả hiện tại.
 
+Để đánh giá lại model inference đã lưu trên các ảnh test, chạy `python evaluate_production_test_set.py`. Tập test phải còn truy cập được tại các đường dẫn trong `data/splits/test.csv`. Lệnh tạo báo cáo precision/recall/F1 theo lớp, confusion matrix và danh sách ảnh dự đoán sai trong `reports/`.
+
 ## Dữ liệu
 
 Dataset không được đưa vào các commit mới; bản nguồn nằm trên Kaggle. Việc bỏ dataset khỏi các commit mới không làm nhỏ lịch sử Git của những commit cũ đã chứa ảnh.
