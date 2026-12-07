@@ -8,6 +8,8 @@ import sys
 import json
 import uuid
 import logging
+import os
+import secrets
 from pathlib import Path
 
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
@@ -24,7 +26,12 @@ logger = logging.getLogger(__name__)
 
 # Khởi tạo Flask App
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'mon-an-mien-bac-secret-key-2024-kdd'
+app.config['SECRET_KEY'] = os.environ.get('FLASK_SECRET_KEY') or secrets.token_hex(32)
+if not os.environ.get('FLASK_SECRET_KEY'):
+    logger.warning(
+        "FLASK_SECRET_KEY is not set; using a temporary key. "
+        "Set FLASK_SECRET_KEY for deployments."
+    )
 app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # Tối đa 10 MB
 app.config['UPLOAD_FOLDER'] = BASE_DIR / "web" / "static" / "uploads"
 app.config['UPLOAD_FOLDER'].mkdir(parents=True, exist_ok=True)
@@ -141,9 +148,12 @@ def predict_endpoint():
         result['image_url'] = url_for('static', filename=f"uploads/{unique_name}")
         
         return jsonify(result)
-    except Exception as error:
+    except Exception:
         logger.exception("Lỗi khi xử lý endpoint /predict")
-        return jsonify({'success': False, 'error': f'Lỗi hệ thống: {error}'}), 500
+        return jsonify({
+            'success': False,
+            'error': 'Lỗi hệ thống khi xử lý ảnh. Vui lòng thử lại.',
+        }), 500
 
 
 @app.route('/dishes')
@@ -219,4 +229,8 @@ def request_entity_too_large(e):
 
 if __name__ == '__main__':
     logger.info("Đang khởi động máy chủ Web MónBắc AI tại http://127.0.0.1:5000 ...")
-    app.run(host='127.0.0.1', port=5000, debug=True)
+    app.run(
+        host='127.0.0.1',
+        port=5000,
+        debug=os.environ.get('FLASK_DEBUG', '').lower() in {'1', 'true'},
+    )

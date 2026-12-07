@@ -22,6 +22,7 @@ from src.production_features import (
 
 logger = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).resolve().parent.parent
+MAX_IMAGE_PIXELS = 40_000_000
 
 
 class DishPredictor:
@@ -119,13 +120,16 @@ class DishPredictor:
         self.is_demo_mode = False
         logger.info("Đã nạp pipeline và mô hình: %s", model_path.name)
 
-    def validate_image(self, file_bytes) -> Tuple[bool, str]:
+    def validate_image(self, file_bytes: bytes) -> Tuple[bool, str]:
         try:
             with Image.open(io.BytesIO(file_bytes)) as image:
                 if (image.format or "").lower() not in ("jpeg", "jpg", "png", "webp"):
                     return False, "Vui lòng tải lên ảnh JPG, PNG hoặc WebP."
+                if image.width * image.height > MAX_IMAGE_PIXELS:
+                    return False, "Ảnh có kích thước quá lớn để xử lý."
+                image.verify()
             return True, "OK"
-        except (OSError, ValueError):
+        except (OSError, ValueError, Image.DecompressionBombError):
             return False, "Tệp không phải hình ảnh hợp lệ."
 
     def _read_pil_image(self, image_input) -> Optional[Image.Image]:
@@ -137,8 +141,11 @@ class DishPredictor:
             else:
                 image = Image.open(image_input)
             with image:
+                if image.width * image.height > MAX_IMAGE_PIXELS:
+                    logger.warning("Từ chối ảnh vượt quá giới hạn pixel cho phép")
+                    return None
                 return ImageOps.exif_transpose(image).convert("RGB")
-        except (OSError, ValueError):
+        except (OSError, ValueError, Image.DecompressionBombError):
             logger.exception("Không thể đọc ảnh đầu vào")
             return None
 
@@ -201,9 +208,9 @@ class DishPredictor:
                 "processing_time": round(elapsed, 3),
                 "mode": "mobilenetv2_hsv",
             }
-        except (OSError, ValueError, RuntimeError, AttributeError) as error:
+        except (OSError, ValueError, RuntimeError, AttributeError):
             logger.exception("Lỗi suy luận ảnh")
-            return {"success": False, "error": f"Lỗi phân tích: {error}"}
+            return {"success": False, "error": "Không thể phân tích ảnh. Vui lòng thử lại."}
 
     def _get_dish_info(self, class_name: str) -> Dict[str, Any]:
         if class_name in self.dishes_info:

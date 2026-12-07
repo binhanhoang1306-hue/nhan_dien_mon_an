@@ -27,7 +27,11 @@ python notebooks\05_evaluation.py
 python web\app.py
 ```
 
+`train_production_model.py` tải dataset riêng tư từ Kaggle (`bnhanhongth/group3-food-images`) khi bắt đầu huấn luyện. Cần cài `requirements.txt` và cấu hình Kaggle API credentials tại `%USERPROFILE%\.kaggle\kaggle.json`; không đưa token vào project hoặc Git. Dataset và bản giải nén được lưu trong cache ngoài project. Có thể chọn một bộ dữ liệu local thay bằng cách đặt `FOOD_DATASET_DIR` trỏ tới thư mục chứa các thư mục lớp món ăn.
+
 Huấn luyện tải pretrained weights MobileNetV2 ImageNet nếu chưa có trong cache, loại bản trùng chính xác và bỏ các ảnh trùng nhưng mang nhãn mâu thuẫn. Ảnh được chia train/validation/test trước khi augmentation; các danh sách split lưu ở `data/splits/`, còn báo cáo ảnh hỏng, nhỏ, mờ hoặc quá sáng/tối lưu ở `reports/dataset_quality_audit.csv` để người dùng rà soát. Các tham số đã chọn được ghi ở `models/training_config.json`. Sau đó tạo `models/`, `data/features/` và các báo cáo CSV trong `reports/`. Các thư mục này được bỏ qua bởi Git. Trên máy mới, hãy chạy huấn luyện trước khi dùng chức năng nhận diện; nếu chưa có model, web vẫn mở được nhưng API trả lỗi dịch vụ chưa sẵn sàng thay vì trả kết quả giả.
+
+Web dùng khóa phiên ngẫu nhiên tạm thời nếu chưa đặt `FLASK_SECRET_KEY`. Khi triển khai, hãy cấu hình biến môi trường này bằng giá trị bí mật riêng; chỉ bật chế độ debug cục bộ bằng `FLASK_DEBUG=1`.
 
 Ảnh tiền xử lý không được lưu thành bản sao: mỗi ảnh được sửa hướng EXIF, chuyển RGB, resize giữ tỉ lệ và đệm thành 224×224, sau đó cân bằng sáng bằng CLAHE trên kênh L của Lab. Ảnh đã xử lý chỉ tồn tại trong bộ nhớ để trích đặc trưng; `data/features/` chứa các vector đầu vào của mô hình, không phải ảnh.
 
@@ -37,5 +41,5 @@ Huấn luyện tải pretrained weights MobileNetV2 ImageNet nếu chưa có tro
 
 ## Dữ liệu
 
-Ảnh dataset được giữ trong repo hiện tại để có thể chạy lại thực nghiệm. Nếu cần giảm đáng kể dung lượng clone, cần chuyển dataset sang kho lưu trữ ngoài hoặc Git LFS; xóa file ở commit mới không làm nhỏ lịch sử Git đã có.
+Dataset không được đưa vào các commit mới; bản nguồn nằm trên Kaggle. Việc bỏ dataset khỏi các commit mới không làm nhỏ lịch sử Git của những commit cũ đã chứa ảnh.
 

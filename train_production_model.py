@@ -29,12 +29,12 @@ from src.production_features import (
     extract_feature_groups,
     preprocess_image,
 )
+from src.dataset_source import resolve_training_data_dir
 
 logging.basicConfig(level=logging.INFO, format='[%(asctime)s] [%(levelname)s] %(message)s')
 logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
-RAW_DATA_DIR = BASE_DIR / "dataset" / "Images"
 MODELS_DIR = BASE_DIR / "models"
 SPLITS_DIR = BASE_DIR / "data" / "splits"
 FEATURES_DIR = BASE_DIR / "data" / "features"
@@ -338,10 +338,9 @@ def main():
     print(" HUẤN LUYỆN PIPELINE MOBILENETV2 + HSV - MÓN ĂN MIỀN BẮC")
     print("=" * 75)
 
-    if not RAW_DATA_DIR.is_dir():
-        raise FileNotFoundError(f"Không tìm thấy dataset: {RAW_DATA_DIR}")
+    raw_data_dir = resolve_training_data_dir()
 
-    classes, class_to_idx, items = collect_training_items(RAW_DATA_DIR)
+    classes, class_to_idx, items = collect_training_items(raw_data_dir)
     audit_records = audit_training_images(
         items, REPORTS_DIR / "dataset_quality_audit.csv"
     )
