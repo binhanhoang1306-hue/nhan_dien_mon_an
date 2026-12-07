@@ -1,0 +1,7 @@
+actual_class,image_file,model_prediction,confidence,visual_review,assessment,next_action
+Pho,381.jpg,Bun rieu,46%,"Nước dùng đỏ cam, có topping giống cà chua; hình ảnh gần Bún riêu hơn Phở","Nghi ngờ nhãn sai, cần đối chiếu nguồn ảnh","Xác minh trang/nguồn gốc trước khi sửa nhãn"
+Pho,786.jpg,Bun rieu,42%,"Nước dùng đỏ cam và topping không thấy rõ đặc trưng Phở","Nghi ngờ nhãn sai, mức ưu tiên cao","Xác minh trang/nguồn gốc trước khi sửa nhãn"
+Pho,737.jpg,Bun rieu,19%,"Tô có cà chua, rau và sợi bánh; có thể là Bún riêu nhưng ảnh chưa rõ","Nghi ngờ, mức ưu tiên vừa","Xem ảnh gốc và nguồn ảnh"
+Nem chua,441.jpg,Banh chung,38%,"Ảnh có biển hiệu Nem Thanh Hóa nhưng sản phẩm bọc lá không lộ rõ bên trong","Nhãn có vẻ hợp lý; ảnh đóng gói khó nhận diện","Giữ nhãn tạm thời; bổ sung ảnh nem chua đã mở/gói"
+Nem chua,329.jpg,Banh chung,24%,"Ảnh quầy bán hàng với nhiều gói lá xanh, không thấy món bên trong","Chưa đủ bằng chứng để kết luận nhãn sai","Đối chiếu nguồn ảnh; không tự động chuyển sang Bánh chưng"
+Nem chua,464.jpg,Banh chung,41%,"Sản phẩm bọc lá xanh dạng dài, không thấy nhãn sản phẩm hay nhân bên trong","Ảnh đóng gói mơ hồ; có thể gây nhầm với bánh bọc lá","Đối chiếu nguồn ảnh và bổ sung ảnh nem chua rõ đặc trưng"

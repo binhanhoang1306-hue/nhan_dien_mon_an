@@ -54,6 +54,8 @@ Web dùng khóa phiên ngẫu nhiên tạm thời nếu chưa đặt `FLASK_SECR
 
 Để đánh giá lại model inference đã lưu trên các ảnh test, chạy `python evaluate_production_test_set.py`. Tập test phải còn truy cập được tại các đường dẫn trong `data/splits/test.csv`. Lệnh tạo báo cáo precision/recall/F1 theo lớp, confusion matrix và danh sách ảnh dự đoán sai trong `reports/`.
 
+`reports/dataset_label_review.csv` ghi lại một số ảnh cần người dùng kiểm tra nhãn thủ công. Đây chỉ là nghi vấn từ ảnh và kết quả model, không phải xác nhận nhãn sai; hãy đối chiếu nguồn ảnh trước khi chỉnh dataset.
+
 ## Dữ liệu
 
 Dataset không được đưa vào các commit mới; bản nguồn nằm trên Kaggle. Việc bỏ dataset khỏi các commit mới không làm nhỏ lịch sử Git của những commit cũ đã chứa ảnh.
