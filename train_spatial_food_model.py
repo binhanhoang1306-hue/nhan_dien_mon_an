@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 train_spatial_food_model.py - BỘ TRÍCH XUẤT ĐẶC TRƯNG KIM TỰ THÁP KHÔNG GIAN (SPATIAL PYRAMID)
-Tối ưu hóa chuyên sâu cho nhận diện ẩm thực miền Bắc Việt Nam:
+Tối ưu hóa chuyên sâu cho phân loại ẩm thực miền Bắc Việt Nam:
 1. Spatial Grid Color Histogram (Lưới 3x3) trong cả 2 không gian HSV và CIE LAB
 2. Color Moments (Kỳ vọng, Phương sai, Độ lệch - Mean, Std, Skewness) cho từng vùng
 3. Spatial LBP Texture (Lưới 2x2) phân biệt hạt cơm rang vs sợi bún vs mảng thịt

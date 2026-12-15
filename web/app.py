@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-web/app.py - FLASK APPLICATION: HỆ THỐNG NHẬN DIỆN MÓN ĂN ĐẶC TRƯNG MIỀN BẮC VIỆT NAM
+web/app.py - FLASK APPLICATION: HỆ THỐNG PHÂN LOẠI MÓN ĂN ĐẶC TRƯNG MIỀN BẮC VIỆT NAM
 Hỗ trợ giao diện Web tương tác cao, thiết kế theo chuẩn bản vẽ Figma/UI.
 """
 
@@ -113,7 +113,7 @@ def predict_endpoint():
     Tiền xử lý -> Trích đặc trưng -> Mô hình Machine Learning -> Trả về JSON kết quả.
     """
     if 'file' not in request.files:
-        return jsonify({'success': False, 'error': 'Chưa chọn tệp ảnh để nhận diện.'}), 400
+        return jsonify({'success': False, 'error': 'Chưa chọn tệp ảnh để phân loại.'}), 400
         
     file = request.files['file']
     if file.filename == '':
@@ -197,7 +197,7 @@ def dish_detail(dish_name: str):
 
 @app.route('/about')
 def about():
-    """Trang giới thiệu đề tài, dữ liệu và pipeline SVM + Random Forest."""
+    """Trang giới thiệu đề tài, dữ liệu và pipeline phân loại."""
     return render_template(
         'about.html',
         total_dishes=len(dishes_data),

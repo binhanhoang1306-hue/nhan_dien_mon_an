@@ -1,5 +1,5 @@
 # ============================================
-# Requirements - Đồ án Nhận diện Món ăn miền Bắc
+# Requirements - Đồ án Phân loại Món ăn miền Bắc
 # ============================================
 
 # Xử lý ảnh

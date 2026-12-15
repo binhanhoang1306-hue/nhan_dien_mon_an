@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Inference for the production MobileNetV2 + HSV food classifier."""
+"""Inference for the production MobileNetV2 + HSV food classification system."""
 
 import io
 import json
@@ -163,7 +163,7 @@ class DishPredictor:
         ):
             return {
                 "success": False,
-                "error": "Mô hình chưa sẵn sàng. Hãy huấn luyện mô hình trước khi nhận diện.",
+                "error": "Mô hình chưa sẵn sàng. Hãy huấn luyện mô hình trước khi phân loại.",
             }
 
         try:

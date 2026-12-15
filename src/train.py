@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 src/train.py - MODULE HUẤN LUYỆN VÀ TỐI ƯU HÓA MÔ HÌNH PHÂN LỚP
-Đồ án Khai phá dữ liệu: Nhận diện món ăn miền Bắc Việt Nam
+Đồ án Khai phá dữ liệu: Phân loại món ăn miền Bắc Việt Nam
 
 Các mô hình triển khai:
 1. Baselines: K-Nearest Neighbors (KNN), Decision Tree (DT), Gaussian Naive Bayes (GNB)

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Package src - Nhận diện món ăn miền Bắc Việt Nam
+Package src - Phân loại món ăn miền Bắc Việt Nam
 Các module chính:
 - preprocess: Tiền xử lý dữ liệu ảnh
 - features: Trích chọn đặc trưng

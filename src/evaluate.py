@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 src/evaluate.py - MODULE ĐÁNH GIÁ TOÀN DIỆN MÔ HÌNH VÀ RÚT RA TRI THỨC (CRISP-DM / KDD)
-Đồ án Khai phá dữ liệu: Nhận diện món ăn miền Bắc Việt Nam
+Đồ án Khai phá dữ liệu: Phân loại món ăn miền Bắc Việt Nam
 
 Nội dung đánh giá:
 1. Độ đo định lượng: Accuracy, Macro-Precision, Macro-Recall, Macro-F1, Weighted-F1
@@ -12,7 +12,7 @@ Nội dung đánh giá:
 6. Nghiên cứu triệt tiêu thành phần (Ablation Study): Đánh giá đóng góp của CLAHE, Augmentation, PCA
 7. Kiểm định thống kê McNemar Test (xác thực sự khác biệt có ý nghĩa thống kê)
 8. Đường cong học tập (Learning Curve: 25%, 50%, 75%, 100% dữ liệu) chứng minh độ đủ dữ liệu
-9. Phân tích lỗi (Error Analysis): Nhận diện các cặp món ăn dễ nhầm lẫn nhất và nguyên nhân
+9. Phân tích lỗi (Error Analysis): Phân loại các cặp món ăn dễ nhầm lẫn nhất và nguyên nhân
 """
 
 import os
@@ -419,7 +419,7 @@ def run_full_evaluation_pipeline(
         # 5. Phân tích lỗi (Error Analysis)
         df_errors = perform_error_analysis(y_test, best_preds, class_names, top_n_confusions=6)
         df_errors.to_csv(rep_path / "top_confusions.csv", index=False, encoding='utf-8-sig')
-        logger.info(f"\nTOP CÁC CẶP MÓN HAY BỊ NHẬN DIỆN NHẦM NHẤT:\n{df_errors.to_string(index=False)}")
+        logger.info(f"\nTOP CÁC CẶP MÓN HAY BỊ PHÂN LOẠI NHẦM NHẤT:\n{df_errors.to_string(index=False)}")
 
     # 6. Vẽ ROC Curves cho mô hình Soft Voting hoặc SVM
     roc_target = 'SoftVoting' if 'SoftVoting' in probabilities_dict else ('SVM' if 'SVM' in probabilities_dict else None)

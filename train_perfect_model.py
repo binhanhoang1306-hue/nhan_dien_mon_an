@@ -4,7 +4,7 @@ train_perfect_model.py - NÂNG CẤP ĐẶC TRƯNG VÀ HUẤN LUYỆN TOÀN DI�
 - Tăng cường dữ liệu (Augmentation) cho các lớp ít mẫu như Cơm rang dưa bò, Chả cá, Bún chả
 - Trích xuất đặc trưng đa tầng: Màu sắc HSV + LAB (lưới 3x3) + LBP Texture + HOG
 - Tinh chỉnh trọng số SVM & Random Forest
-- Đảm bảo nhận diện chính xác các góc chụp phức tạp như Cơm rang dưa bò
+- Đảm bảo phân loại chính xác các góc chụp phức tạp như Cơm rang dưa bò
 """
 
 import os

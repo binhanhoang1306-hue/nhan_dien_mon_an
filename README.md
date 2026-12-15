@@ -1,4 +1,4 @@
-# Nhận diện món ăn miền Bắc
+# Xây dựng hệ thống phân loại món ăn đặc trưng miền Bắc Việt Nam qua hình ảnh sử dụng SVM kết hợp luật kết hợp Apriori
 
 ## Pipeline chính
 
@@ -29,9 +29,9 @@ python web\app.py
 
 `train_production_model.py` tải dataset riêng tư từ Kaggle (`bnhanhongth/group3-food-images`) khi bắt đầu huấn luyện. Cần cài `requirements.txt` và cấu hình Kaggle API credentials tại `%USERPROFILE%\.kaggle\kaggle.json`; không đưa token vào project hoặc Git. Dataset và bản giải nén được lưu trong cache ngoài project. Có thể chọn một bộ dữ liệu local thay bằng cách đặt `FOOD_DATASET_DIR` trỏ tới thư mục chứa các thư mục lớp món ăn.
 
-Huấn luyện tải pretrained weights MobileNetV2 ImageNet nếu chưa có trong cache, loại bản trùng chính xác và bỏ các ảnh trùng nhưng mang nhãn mâu thuẫn. Ảnh được chia train/validation/test trước khi augmentation; các danh sách split lưu ở `data/splits/`, còn báo cáo ảnh hỏng, nhỏ, mờ hoặc quá sáng/tối lưu ở `reports/dataset_quality_audit.csv` để người dùng rà soát. Các tham số đã chọn được ghi ở `models/training_config.json`. Sau đó tạo `models/`, `data/features/` và các báo cáo CSV trong `reports/`. Các thư mục này được bỏ qua bởi Git. Trên máy mới, hãy chạy huấn luyện trước khi dùng chức năng nhận diện; nếu chưa có model, web vẫn mở được nhưng API trả lỗi dịch vụ chưa sẵn sàng thay vì trả kết quả giả.
+Huấn luyện tải pretrained weights MobileNetV2 ImageNet nếu chưa có trong cache, loại bản trùng chính xác và bỏ các ảnh trùng nhưng mang nhãn mâu thuẫn. Ảnh được chia train/validation/test trước khi augmentation; các danh sách split lưu ở `data/splits/`, còn báo cáo ảnh hỏng, nhỏ, mờ hoặc quá sáng/tối lưu ở `reports/dataset_quality_audit.csv` để người dùng rà soát. Các tham số đã chọn được ghi ở `models/training_config.json`. Sau đó tạo `models/`, `data/features/` và các báo cáo CSV trong `reports/`. Các thư mục này được bỏ qua bởi Git. Trên máy mới, hãy chạy huấn luyện trước khi dùng chức năng phân loại; nếu chưa có model, web vẫn mở được nhưng API trả lỗi dịch vụ chưa sẵn sàng thay vì trả kết quả giả.
 
-## Chia sẻ model để chỉ chạy nhận diện
+## Chia sẻ model để chỉ chạy phân loại
 
 Sau khi huấn luyện thành công, có thể đặt cache ra ổ D rồi đóng gói:
 

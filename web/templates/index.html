@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Vị Bắc - Một ảnh, một hương vị | Đồ án Nhận diện Món ăn Miền Bắc{% endblock %}
+{% block title %}Vị Bắc - Một ảnh, một hương vị | Đồ án Phân loại Món ăn Miền Bắc{% endblock %}
 
 {% block content %}
 <div class="main-wrapper">
@@ -9,7 +9,7 @@
         <div class="hero-left-col">
             <span class="sub-tag-line">— CHẠM VÀO HƯƠNG VỊ QUEN THUỘC</span>
             <h1 class="hero-main-title">
-                Nhận diện món ăn<br>
+                Phân loại món ăn<br>
                 đặc trưng miền Bắc
             </h1>
             <p class="hero-desc-text">
@@ -17,7 +17,7 @@
             </p>
             <div class="hero-cta-wrap">
                 <a href="#upload-section" class="btn-vibac">
-                    <i class="bi bi-camera"></i> Bắt đầu nhận diện
+                    <i class="bi bi-camera"></i> Bắt đầu phân loại
                 </a>
                 <div class="hero-sub-hint">
                     <i class="bi bi-image"></i> Chỉ cần một ảnh món ăn · Tối đa 5MB
@@ -92,7 +92,7 @@
             <div class="card-step-box">
                 <span class="step-num-top">02</span>
                 <div class="step-box-icon"><i class="bi bi-cpu"></i></div>
-                <div class="step-box-title">Hệ thống nhận diện</div>
+                <div class="step-box-title">Hệ thống phân loại</div>
                 <p class="step-box-desc">Hình ảnh được phân tích để gợi ý món ăn phù hợp.</p>
             </div>
             
@@ -105,10 +105,10 @@
         </div>
     </section>
 
-    <!-- ===== UPLOAD & NHẬN DIỆN SECTION (CHUẨN FIGMA) ===== -->
+    <!-- ===== UPLOAD & PHÂN LOẠI SECTION (CHUẨN FIGMA) ===== -->
     <section class="predict-section-wrap mt-5 pt-4" id="upload-section">
         <div class="text-left mb-4">
-            <span class="sub-tag-line">NHẬN DIỆN / TẢI ẢNH BAN ĐẦU</span>
+            <span class="sub-tag-line">PHÂN LOẠI / TẢI ẢNH BAN ĐẦU</span>
             <h2 class="page-title-serif">Món gì trong bức ảnh của bạn?</h2>
             <p class="page-subtitle-text">Tải ảnh món ăn miền Bắc để khám phá tên gọi và câu chuyện phía sau.</p>
         </div>
@@ -137,7 +137,7 @@
                 </div>
             </div>
 
-            <!-- ===== TRẠNG THÁI 2: CHỈNH SỬA ẢNH TRƯỚC KHI NHẬN DIỆN ===== -->
+            <!-- ===== TRẠNG THÁI 2: CHỈNH SỬA ẢNH TRƯỚC KHI PHÂN LOẠI ===== -->
             <div id="state-selected" class="upload-state-view" style="display: none;">
                 <div class="card-top-header">
                     <span class="card-top-title">Chỉnh sửa ảnh của bạn</span>
@@ -146,7 +146,7 @@
 
                 <div class="preview-box-selected">
                     <canvas id="editorCanvas" class="image-editor-canvas" aria-label="Kéo trên ảnh để chọn vùng cần cắt"></canvas>
-                    <p class="editor-help-text">Kéo trên ảnh để chọn vùng muốn giữ lại. Nếu không cần cắt, bạn có thể nhận diện ngay.</p>
+                    <p class="editor-help-text">Kéo trên ảnh để chọn vùng muốn giữ lại. Nếu không cần cắt, bạn có thể phân loại ngay.</p>
                     <div class="image-editor-toolbar">
                         <button type="button" class="btn-vibac-outline" id="btnCropImage" disabled>
                             <i class="bi bi-crop"></i> Áp dụng cắt
@@ -167,7 +167,7 @@
                     
                     <div class="d-flex justify-content-center gap-3 mt-3">
                         <button type="button" class="btn-vibac" id="btnStartPredict">
-                            <i class="bi bi-search"></i> Nhận diện
+                            <i class="bi bi-search"></i> Phân loại
                         </button>
                         <button type="button" class="btn-vibac-outline" id="btnChangeImage">
                             <i class="bi bi-arrow-repeat"></i> Chọn ảnh khác
@@ -187,7 +187,7 @@
                     <img id="loadingImagePreview" class="img-preview-display" style="opacity: 0.5; filter: blur(1px);" src="" alt="Đang xử lý">
                     <div class="loading-indicator-box mt-3">
                         <div class="spinner-vibac"></div>
-                        <div class="loading-title">Đang nhận diện...</div>
+                        <div class="loading-title">Đang phân loại...</div>
                         <p class="loading-sub">Hệ thống đang trích xuất đặc trưng màu sắc & kết cấu và đối chiếu mô hình Soft Voting...</p>
                     </div>
                 </div>
@@ -196,14 +196,14 @@
             <!-- ===== TRẠNG THÁI 4: KẾT QUẢ THÀNH CÔNG (2 CỘT FIGMA) ===== -->
             <div id="state-result-success" class="upload-state-view" style="display: none;">
                 <div class="mb-3">
-                    <span class="sub-tag-line">NHẬN DIỆN / KẾT QUẢ THÀNH CÔNG</span>
+                    <span class="sub-tag-line">PHÂN LOẠI / KẾT QUẢ THÀNH CÔNG</span>
                     <h2 class="page-title-serif">Một gợi ý cho bữa ăn của bạn</h2>
                     <p class="page-subtitle-text">Khám phá hương vị, nguyên liệu và cách thưởng thức món ăn được gợi ý.</p>
                 </div>
 
                 <div class="notice-demo-bar mb-4">
                     <i class="bi bi-info-circle" style="color: var(--primary-red);"></i>
-                    <span>Kết quả nhận diện dùng pipeline MobileNetV2 + HSV, kết hợp SVM và Random Forest bằng Soft Voting.</span>
+                    <span>Kết quả phân loại dùng pipeline MobileNetV2 + HSV, kết hợp SVM và Random Forest bằng Soft Voting.</span>
                 </div>
                 
                 <div class="result-2-col-grid">
@@ -267,7 +267,7 @@
                             </div>
                             
                             <button type="button" class="btn-vibac-outline w-100 mt-4" id="btnResetUpload">
-                                <i class="bi bi-arrow-counterclockwise"></i> Nhận diện ảnh khác
+                                <i class="bi bi-arrow-counterclockwise"></i> Phân loại ảnh khác
                             </button>
                         </div>
                     </div>
@@ -322,7 +322,7 @@
             <!-- ===== TRẠNG THÁI 5: ĐỘ TIN CẬY THẤP ===== -->
             <div id="state-result-low-conf" class="upload-state-view" style="display: none;">
                 <div class="mb-3">
-                    <span class="sub-tag-line">NHẬN DIỆN / CẦN XÁC NHẬN</span>
+                    <span class="sub-tag-line">PHÂN LOẠI / CẦN XÁC NHẬN</span>
                     <h2 class="page-title-serif">Thông tin món ăn tham khảo</h2>
                     <p class="page-subtitle-text">Độ tin cậy còn thấp, nhưng bạn vẫn có thể xem thông tin của món được dự đoán gần nhất.</p>
                 </div>
@@ -382,7 +382,7 @@
                         </div>
                         <div class="detail-footnote">Gợi ý này có thể chưa chính xác khi độ tin cậy thấp.</div>
                         <div class="uncertain-desc-text">
-                            <p><strong>Muốn thử nhận diện lại?</strong> Cắt sát món ăn hoặc chọn ảnh có đủ sáng, chỉ tập trung vào một món.</p>
+                            <p><strong>Muốn thử phân loại lại?</strong> Cắt sát món ăn hoặc chọn ảnh có đủ sáng, chỉ tập trung vào một món.</p>
                         </div>
                         <button type="button" class="btn-vibac" id="btnTryAgain">
                             <i class="bi bi-camera"></i> Chọn ảnh khác ngay
@@ -396,7 +396,7 @@
                 <div class="error-notice-card">
                     <i class="bi bi-x-circle-fill" style="font-size: 1.5rem;"></i>
                     <div>
-                        <div class="error-notice-title" id="errTitle">Không thể nhận diện</div>
+                        <div class="error-notice-title" id="errTitle">Không thể phân loại</div>
                         <div class="error-notice-desc" id="errDesc">Tệp tải lên không hợp lệ hoặc kích thước vượt quá giới hạn 5MB.</div>
                     </div>
                 </div>

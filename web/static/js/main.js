@@ -378,7 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             } catch (err) {
                 console.error('Lỗi API predict:', err);
-                triggerError('Lỗi kết nối máy chủ', 'Không thể gửi yêu cầu nhận diện đến máy chủ. Vui lòng thử lại sau.');
+                triggerError('Lỗi kết nối máy chủ', 'Không thể gửi yêu cầu phân loại đến máy chủ. Vui lòng thử lại sau.');
             }
         });
     }

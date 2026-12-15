@@ -35,7 +35,7 @@
             
             <nav class="nav-menu">
                 <a class="nav-link-custom {% if request.endpoint == 'index' and not request.args.get('tab') %}active{% endif %}" href="{{ url_for('index') }}">Trang chủ</a>
-                <a class="nav-link-custom" href="{{ url_for('index') }}#upload-section">Nhận diện</a>
+                <a class="nav-link-custom" href="{{ url_for('index') }}#upload-section">Phân loại</a>
                 <a class="nav-link-custom {% if request.endpoint == 'dishes' %}active{% endif %}" href="{{ url_for('dishes') }}">Danh sách món</a>
                 <a class="nav-link-custom {% if request.endpoint == 'about' %}active{% endif %}" href="{{ url_for('about') }}">Giới thiệu</a>
             </nav>
@@ -74,7 +74,7 @@
                 </div>
                 
                 <div class="footer-center-text">
-                    “Nhận ra món quen. Khám phá vị Bắc.”
+                    “Gọi tên món quen. Khám phá vị Bắc.”
                 </div>
                 
                 <div class="footer-links-wrap">
@@ -85,7 +85,7 @@
             </div>
             
             <div class="footer-bottom">
-                © 2026 Vị Bắc. Giao diện minh họa đề tài nhận diện món ăn miền Bắc.
+                © 2026 Vị Bắc. Giao diện minh họa đề tài phân loại món ăn miền Bắc.
             </div>
         </div>
     </footer>
