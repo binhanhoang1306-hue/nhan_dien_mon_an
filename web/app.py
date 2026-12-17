@@ -65,10 +65,26 @@ DISH_COUNTS = {
     'xoi': sum(name in RICE_DISHES for name in dishes_data),
     'chien': sum(name in GRILLED_DISHES for name in dishes_data),
 }
-DISH_IMAGE_COUNT = sum(
-    1 for path in (BASE_DIR / "dataset" / "Images").rglob("*")
-    if path.is_file() and path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
-)
+def _count_dataset_images() -> int:
+    images_dir = BASE_DIR / "dataset" / "Images"
+    if images_dir.is_dir():
+        count = sum(
+            1 for path in images_dir.rglob("*")
+            if path.is_file() and path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+        )
+        if count > 0:
+            return count
+
+    total = 0
+    for split_name in ("train.csv", "validation.csv", "test.csv"):
+        split_path = BASE_DIR / "data" / "splits" / split_name
+        if split_path.is_file():
+            with split_path.open("r", encoding="utf-8-sig", newline="") as file:
+                total += max(0, sum(1 for _ in file) - 1)
+    return total
+
+
+DISH_IMAGE_COUNT = _count_dataset_images()
 
 # Khởi tạo mô hình dự đoán duy nhất một lần khi máy chủ khởi động
 logger.info("Đang khởi tạo bộ suy luận DishPredictor...")

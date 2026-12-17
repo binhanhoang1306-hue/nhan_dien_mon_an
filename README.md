@@ -1,4 +1,4 @@
-# Xây dựng hệ thống phân loại món ăn đặc trưng miền Bắc Việt Nam qua hình ảnh sử dụng SVM kết hợp luật kết hợp Apriori
+# Xây dựng hệ thống phân loại món ăn đặc trưng miền Bắc Việt Nam qua hình ảnh sử dụng Random Forest kết hợp SVM (Soft Voting)
 
 ## Pipeline chính
 
@@ -8,7 +8,7 @@
 2. Ghép embedding 1.280 chiều từ MobileNetV2 ImageNet với histogram HSV 96 chiều.
 3. Fit `StandardScaler` và PCA 95% chỉ trên tập train; web nạp cùng extractor và pipeline đã huấn luyện.
 4. Chỉ tăng cường ảnh train bằng một biến thể nhẹ (lật, xoay/zoom, đổi sáng) cho mỗi ảnh gốc; validation và test không augmentation.
-5. Dùng validation để chọn tham số SVM, Random Forest và trọng số SoftVoting; chỉ dùng test để đánh giá cuối.
+5. Dùng validation để chọn tham số Random Forest, SVM và trọng số SoftVoting; mô hình chính trên Web sử dụng **Soft Voting (`Random Forest 66,7%` + `SVM 33,3%`, trọng số `[2, 1]`)** trong đó Random Forest đóng vai trò chính còn SVM hỗ trợ tinh chỉnh ranh giới phân tách. Chỉ dùng test để đánh giá cuối.
 6. Ghi báo cáo chất lượng ảnh để rà soát thủ công, không tự động loại ảnh chỉ vì bị nghi mờ hoặc lệch sáng.
 
 HSV + HOG + LBP + GLCM vẫn được trích xuất làm baseline truyền thống và được so sánh với pipeline chính trên cùng tập test. Các kết quả được ghi vào `reports/model_comparison.csv` và `reports/ablation_results.csv`.
