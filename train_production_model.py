@@ -30,6 +30,7 @@ from src.production_features import (
     preprocess_image,
 )
 from src.dataset_source import resolve_training_data_dir
+from src.information_theory import mean_root_information_gain
 
 logging.basicConfig(level=logging.INFO, format='[%(asctime)s] [%(levelname)s] %(message)s')
 logger = logging.getLogger(__name__)
@@ -244,6 +245,7 @@ def select_random_forest_parameters(X_train, y_train, X_val, y_val):
             candidate = RandomForestClassifier(
                 n_estimators=n_estimators,
                 max_depth=max_depth,
+                criterion="entropy",
                 min_samples_split=3,
                 max_features="sqrt",
                 class_weight="balanced",
@@ -537,6 +539,7 @@ def main():
     rf = RandomForestClassifier(
         n_estimators=rf_params["n_estimators"],
         max_depth=rf_params["max_depth"],
+        criterion="entropy",
         min_samples_split=3,
         max_features="sqrt",
         class_weight="balanced",
@@ -544,6 +547,10 @@ def main():
         n_jobs=-1,
     )
     rf.fit(X_train_pca, y_train)
+    logger.info(
+        "Information Gain trung bình tại nút gốc Random Forest (train): %.6f",
+        mean_root_information_gain(rf, X_train_pca, y_train),
+    )
     rf_train_time = time.time() - started_at
     rf_pred = rf.predict(X_test_pca)
     rf_acc = accuracy_score(y_test, rf_pred)
@@ -603,6 +610,7 @@ def main():
     final_rf = RandomForestClassifier(
         n_estimators=rf_params["n_estimators"],
         max_depth=rf_params["max_depth"],
+        criterion="entropy",
         min_samples_split=3,
         max_features="sqrt",
         class_weight="balanced",

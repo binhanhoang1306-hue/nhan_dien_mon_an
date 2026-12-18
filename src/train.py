@@ -54,7 +54,7 @@ def train_baseline_knn(X_train: np.ndarray, y_train: np.ndarray, n_neighbors: in
 def train_baseline_decision_tree(X_train: np.ndarray, y_train: np.ndarray) -> Tuple[Any, float]:
     """Mô hình Cây quyết định (Decision Tree) cơ sở."""
     start_t = time.time()
-    dt = DecisionTreeClassifier(max_depth=15, min_samples_split=5, random_state=42, class_weight='balanced')
+    dt = DecisionTreeClassifier(max_depth=15, min_samples_split=5, criterion='entropy', random_state=42, class_weight='balanced')
     dt.fit(X_train, y_train)
     elapsed = time.time() - start_t
     logger.info(f"[Baseline] Huấn luyện Decision Tree hoàn tất trong {elapsed:.2f}s")
@@ -156,7 +156,7 @@ def train_random_forest_grid_search(
             'max_features': ['sqrt', 'log2']
         }
         
-    base_rf = RandomForestClassifier(class_weight='balanced', random_state=42)
+    base_rf = RandomForestClassifier(criterion='entropy', class_weight='balanced', random_state=42)
     cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=42)
     
     grid = GridSearchCV(

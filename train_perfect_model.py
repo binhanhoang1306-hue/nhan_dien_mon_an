@@ -255,7 +255,7 @@ def main():
 
     # Random Forest 200 trees
     logger.info("Huấn luyện Random Forest...")
-    rf = RandomForestClassifier(n_estimators=200, max_depth=25, class_weight='balanced', random_state=42, n_jobs=-1)
+    rf = RandomForestClassifier(n_estimators=200, max_depth=25, criterion='entropy', class_weight='balanced', random_state=42, n_jobs=-1)
     rf.fit(X_train_pca, y_train)
     rf_acc = accuracy_score(y_test, rf.predict(X_test_pca))
     logger.info(f"Random Forest Test Accuracy: {rf_acc*100:.2f}%")

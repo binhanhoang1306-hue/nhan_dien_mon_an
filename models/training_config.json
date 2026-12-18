@@ -10,7 +10,7 @@
     "max_depth": 15
   },
   "soft_voting_weights": [
-    1,
-    2
+    2,
+    1
   ]
 }
