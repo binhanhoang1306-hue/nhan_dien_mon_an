@@ -561,7 +561,7 @@ def main():
     best_voting_score = -1.0
     svm_val_probabilities = svm.predict_proba(X_val_pca)
     rf_val_probabilities = rf.predict_proba(X_val_pca)
-    for candidate_weights in ((1, 2),):   # cố định SVM = 1, RF = 2
+    for candidate_weights in ((1, 2),):   
         probabilities = (
             candidate_weights[0] * svm_val_probabilities
             + candidate_weights[1] * rf_val_probabilities
