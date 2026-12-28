@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Inference for the production MobileNetV2 + HSV food classification system."""
-
 import io
 import json
 import logging
@@ -26,7 +23,7 @@ MAX_IMAGE_PIXELS = 40_000_000
 
 
 class DishPredictor:
-    """Loads the trained feature pipeline and selected classifier for inference."""
+
 
     def __init__(
         self,

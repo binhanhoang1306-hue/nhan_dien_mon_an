@@ -1,5 +1,3 @@
-"""Safe handling of archive files."""
-
 import zipfile
 from pathlib import Path
 

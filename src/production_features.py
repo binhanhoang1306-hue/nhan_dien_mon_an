@@ -1,5 +1,3 @@
-"""Shared image preprocessing and feature extraction for the production model."""
-
 import os
 
 import cv2
@@ -32,7 +30,7 @@ def extract_hsv_features(enhanced_rgb):
 
 
 class MobileNetV2FeatureExtractor:
-    """Extract ImageNet MobileNetV2 embeddings from preprocessed RGB batches."""
+
 
     def __init__(self, device="cpu", weights_path=None):
         self.device = torch.device(device)
@@ -115,7 +113,7 @@ def preprocess_image(img_path_or_rgb, target_size=224):
 
 
 def augment_training_image(image_rgb, rng):
-    """Create a mild, reproducible training-only image variation."""
+
     image = np.asarray(image_rgb)
     height, width = image.shape[:2]
 
@@ -184,21 +182,21 @@ def extract_feature_groups(enhanced_rgb):
 
 
 def extract_hybrid_features(enhanced_rgb, feature_extractor):
-    """Combine the primary MobileNetV2 embedding with the HSV color histogram."""
+
     deep_features = feature_extractor.extract(enhanced_rgb)
     features = np.hstack([deep_features, extract_hsv_features(enhanced_rgb)])
     return np.nan_to_num(features, nan=0.0, posinf=1.0, neginf=-1.0)
 
 
 def extract_features(enhanced_rgb):
-    """Extract the traditional baseline: HSV + HOG + LBP + GLCM."""
+
     groups = extract_feature_groups(enhanced_rgb)
     features = np.hstack([groups[name] for name in ("color", "hog", "lbp", "glcm")])
     return np.nan_to_num(features, nan=0.0, posinf=1.0, neginf=-1.0)
 
 
 class FeaturePipeline:
-    """Fits scaling and PCA on training data and reuses them at inference."""
+
 
     def __init__(self, n_components=0.95):
         self.scaler = StandardScaler()

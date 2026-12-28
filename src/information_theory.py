@@ -1,10 +1,8 @@
-"""Explicit Entropy and Information Gain calculations for tree-model reporting."""
-
 import numpy as np
 
 
 def calculate_entropy(labels: np.ndarray) -> float:
-    """Calculate H(S) = -sum(p_i * log2(p_i)) for a label set."""
+
     labels = np.asarray(labels).reshape(-1)
     if labels.size == 0:
         return 0.0
@@ -18,7 +16,7 @@ def calculate_information_gain(
     parent_labels: np.ndarray,
     *child_partitions: np.ndarray,
 ) -> float:
-    """Calculate IG = H(parent) - sum((|child| / |parent|) * H(child))."""
+
     parent_labels = np.asarray(parent_labels).reshape(-1)
     children = [np.asarray(child).reshape(-1) for child in child_partitions]
     if not children:
@@ -42,7 +40,7 @@ def calculate_information_gain(
 
 
 def mean_root_information_gain(model, features: np.ndarray, labels: np.ndarray) -> float:
-    """Measure mean root-split IG across a fitted tree or random forest."""
+
     features = np.asarray(features)
     labels = np.asarray(labels).reshape(-1)
     if features.ndim != 2 or features.shape[0] != labels.size:

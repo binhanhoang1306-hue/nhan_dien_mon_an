@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Plot model and ablation results measured by the training pipeline."""
-
 import csv
 from pathlib import Path
 

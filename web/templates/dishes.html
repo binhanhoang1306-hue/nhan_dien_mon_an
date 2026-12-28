@@ -4,20 +4,18 @@
 
 {% block content %}
 <div class="main-wrapper">
-    <!-- Header trang danh sách -->
+
     <div class="mb-4">
         <h1 class="serif-font" style="font-size: 2.4rem; margin-bottom: 6px;">Hương vị đất Bắc</h1>
         <p class="text-muted" style="font-size: 1rem; margin-bottom: 24px;">
             Khám phá {{ dishes|length }} lớp món ăn mà mô hình AI được huấn luyện nhận diện.
         </p>
 
-        <!-- Ô tìm kiếm tức thì -->
         <div class="search-input-wrap">
             <i class="bi bi-search"></i>
             <input type="text" id="searchDishInput" class="search-field-custom" placeholder="Tìm kiếm theo tên món, nguyên liệu, vùng miền...">
         </div>
 
-        <!-- Bộ lọc danh mục (Pills) -->
         <div class="filter-categories-row">
             <button type="button" class="filter-btn-pill active" data-filter="all">Tất cả ({{ dish_counts.all }})</button>
             <button type="button" class="filter-btn-pill" data-filter="nuoc">Món nước ({{ dish_counts.nuoc }})</button>
@@ -27,10 +25,9 @@
         </div>
     </div>
 
-    <!-- Mỗi thẻ tương ứng một lớp có trong dataset -->
     <div class="grid-all-dishes" id="dishesGrid">
         {% for key, dish in dishes.items() %}
-            {# Xác định category cho từng món #}
+
             {% set cat = 'khac' %}
             {% set tag_text = 'Đặc sản' %}
             {% if key in ['Pho', 'Bun thang', 'Bun rieu', 'Banh da cua', 'Chao long'] %}
@@ -47,13 +44,13 @@
                 {% set tag_text = 'Chiên & Nướng' %}
             {% endif %}
 
-            <div class="card-dish-full" 
-                 data-name="{{ dish.ten_tieng_viet|lower }}" 
-                 data-desc="{{ dish.mo_ta|lower }}" 
+            <div class="card-dish-full"
+                 data-name="{{ dish.ten_tieng_viet|lower }}"
+                 data-desc="{{ dish.mo_ta|lower }}"
                  data-category="{{ cat }}"
                  data-key="{{ key }}">
-                <img src="{{ url_for('static', filename='img/dishes/' + key + '.jpg') }}" 
-                     alt="{{ dish.ten_tieng_viet }}" 
+                <img src="{{ url_for('static', filename='img/dishes/' + key + '.jpg') }}"
+                     alt="{{ dish.ten_tieng_viet }}"
                      class="card-dish-full-img"
                      data-fallback-src="{{ url_for('static', filename='img/hero-pho.jpg') }}">
                 <div class="card-dish-full-body">
@@ -74,12 +71,11 @@
     </div>
 </div>
 
-<!-- ===== MODAL POPUP CHI TIẾT MÓN ĂN (FIGMA 215635) ===== -->
 <div class="modal-backdrop-custom" id="dishModalBackdrop">
     <div class="modal-dialog-custom">
         <button type="button" class="modal-close-btn" id="modalCloseBtn">✕ Đóng</button>
         <div id="modalDishBody">
-            <!-- Dynamic dish content -->
+
         </div>
     </div>
 </div>

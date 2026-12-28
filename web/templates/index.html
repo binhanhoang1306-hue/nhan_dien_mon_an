@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="main-wrapper">
-    <!-- ===== HERO SECTION (FIGMA TRANG CHỦ) ===== -->
+
     <section class="hero-block">
         <div class="hero-left-col">
             <span class="sub-tag-line">— CHẠM VÀO HƯƠNG VỊ QUEN THUỘC</span>
@@ -24,7 +24,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="hero-right-col">
             <div class="hero-image-wrap">
                 <img src="{{ url_for('static', filename='img/hero-pho.jpg') }}" alt="Phở bò Hà Nội" class="hero-main-img">
@@ -37,7 +37,6 @@
         </div>
     </section>
 
-    <!-- ===== SECTION: MỘT MIỀN, NHIỀU VỊ NHỚ (4 MÓN TIÊU BIỂU) ===== -->
     <section class="home-dishes-section">
         <div class="section-home-header">
             <h2 class="section-home-title">Một miền, nhiều vị nhớ</h2>
@@ -45,30 +44,27 @@
                 Khám phá danh sách món <i class="bi bi-arrow-up-right"></i>
             </a>
         </div>
-        
+
         <div class="grid-4-dishes">
-            <!-- Phở bò Hà Nội -->
+
             <a href="{{ url_for('dish_detail', dish_name='Pho') }}" class="card-dish-mini">
                 <img src="{{ url_for('static', filename='img/dishes/Pho.jpg') }}" alt="Phở bò Hà Nội" class="card-dish-mini-img">
                 <div class="card-dish-mini-title">Phở bò Hà Nội</div>
                 <div class="card-dish-mini-desc">Thanh trong, đậm vị</div>
             </a>
-            
-            <!-- Bún chả -->
+
             <a href="{{ url_for('dish_detail', dish_name='Bun cha') }}" class="card-dish-mini">
                 <img src="{{ url_for('static', filename='img/dishes/Bun cha.jpg') }}" alt="Bún chả" class="card-dish-mini-img">
                 <div class="card-dish-mini-title">Bún chả</div>
                 <div class="card-dish-mini-desc">Thơm hương than hoa</div>
             </a>
-            
-            <!-- Bánh cuốn -->
+
             <a href="{{ url_for('dish_detail', dish_name='Banh cuon') }}" class="card-dish-mini">
                 <img src="{{ url_for('static', filename='img/dishes/Banh cuon.jpg') }}" alt="Bánh cuốn" class="card-dish-mini-img">
                 <div class="card-dish-mini-title">Bánh cuốn</div>
                 <div class="card-dish-mini-desc">Mềm mịn, thơm hành</div>
             </a>
-            
-            <!-- Nem rán -->
+
             <a href="{{ url_for('dish_detail', dish_name='Nem ran') }}" class="card-dish-mini">
                 <img src="{{ url_for('static', filename='img/dishes/Nem ran.jpg') }}" alt="Nem rán" class="card-dish-mini-img">
                 <div class="card-dish-mini-title">Nem rán</div>
@@ -77,10 +73,9 @@
         </div>
     </section>
 
-    <!-- ===== SECTION: TỪ ẢNH CHỤP ĐẾN CÂU CHUYỆN MÓN ĂN (3 BƯỚC) ===== -->
     <section class="steps-3-section">
         <h2 class="section-home-title">Từ ảnh chụp đến câu chuyện món ăn</h2>
-        
+
         <div class="grid-3-steps">
             <div class="card-step-box">
                 <span class="step-num-top">01</span>
@@ -88,14 +83,14 @@
                 <div class="step-box-title">Tải ảnh lên</div>
                 <p class="step-box-desc">Chọn một bức ảnh món ăn rõ nét từ thiết bị của bạn.</p>
             </div>
-            
+
             <div class="card-step-box">
                 <span class="step-num-top">02</span>
                 <div class="step-box-icon"><i class="bi bi-cpu"></i></div>
                 <div class="step-box-title">Hệ thống nhận diện</div>
                 <p class="step-box-desc">Hình ảnh được phân tích để gợi ý món ăn phù hợp.</p>
             </div>
-            
+
             <div class="card-step-box">
                 <span class="step-num-top">03</span>
                 <div class="step-box-icon"><i class="bi bi-book"></i></div>
@@ -105,7 +100,6 @@
         </div>
     </section>
 
-    <!-- ===== UPLOAD & NHẬN DIỆN SECTION (CHUẨN FIGMA) ===== -->
     <section class="predict-section-wrap mt-5 pt-4" id="upload-section">
         <div class="text-left mb-4">
             <span class="sub-tag-line">NHẬN DIỆN / TẢI ẢNH BAN ĐẦU</span>
@@ -114,7 +108,7 @@
         </div>
 
         <div class="card-predict-main">
-            <!-- ===== TRẠNG THÁI 1: KHUNG UPLOAD KÉO THẢ ===== -->
+
             <div id="state-upload" class="upload-state-view">
                 <div class="card-top-header">
                     <span class="card-top-title">Ảnh món ăn</span>
@@ -127,17 +121,16 @@
                     </div>
                     <h3 class="upload-headline">Kéo thả ảnh món ăn vào đây</h3>
                     <p class="upload-subline">Hoặc bấm chọn ảnh từ thiết bị của bạn.</p>
-                    
+
                     <input type="file" id="dishFileInput" accept="image/jpeg,image/png,image/webp" style="display: none;">
                     <button type="button" class="btn-vibac" id="btnBrowseFile">
                         <i class="bi bi-upload"></i> Chọn ảnh
                     </button>
-                    
+
                     <div class="upload-formats-hint">JPG, PNG, WEBP · Tối đa 5MB</div>
                 </div>
             </div>
 
-            <!-- ===== TRẠNG THÁI 2: CHỈNH SỬA ẢNH TRƯỚC KHI NHẬN DIỆN ===== -->
             <div id="state-selected" class="upload-state-view" style="display: none;">
                 <div class="card-top-header">
                     <span class="card-top-title">Chỉnh sửa ảnh của bạn</span>
@@ -162,9 +155,9 @@
                         </button>
                     </div>
                     <div id="editorStatus" class="editor-status" aria-live="polite"></div>
-                    
+
                     <div class="file-name-under-preview" id="selectedFileName">mon-an.jpg</div>
-                    
+
                     <div class="d-flex justify-content-center gap-3 mt-3">
                         <button type="button" class="btn-vibac" id="btnStartPredict">
                             <i class="bi bi-search"></i> Nhận diện
@@ -176,7 +169,6 @@
                 </div>
             </div>
 
-            <!-- ===== TRẠNG THÁI 3: ĐANG XỬ LÝ (SPINNER) ===== -->
             <div id="state-loading" class="upload-state-view" style="display: none;">
                 <div class="card-top-header">
                     <span class="card-top-title">Đang phân tích hình ảnh</span>
@@ -193,7 +185,6 @@
                 </div>
             </div>
 
-            <!-- ===== TRẠNG THÁI 4: KẾT QUẢ THÀNH CÔNG (2 CỘT FIGMA) ===== -->
             <div id="state-result-success" class="upload-state-view" style="display: none;">
                 <div class="mb-3">
                     <span class="sub-tag-line">NHẬN DIỆN / KẾT QUẢ THÀNH CÔNG</span>
@@ -205,11 +196,11 @@
                     <i class="bi bi-info-circle" style="color: var(--primary-red);"></i>
                     <span>Kết quả nhận diện dùng pipeline MobileNetV2 + HSV qua mô hình Soft Voting (Random Forest 66,7% + SVM 33,3%).</span>
                 </div>
-                
+
                 <div class="result-2-col-grid">
-                    <!-- CỘT TRÁI (LEFT COLUMN): ẢNH TẢI LÊN + GỢI Ý PHÙ HỢP NHẤT + TOP 3 -->
+
                     <div class="card-result-col-left">
-                        <!-- Card ảnh đã chọn -->
+
                         <div class="card-white-sub">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="card-top-title">Ảnh bạn đã chọn</span>
@@ -219,22 +210,20 @@
                             <div id="resUserFileName" class="file-name-under-preview mt-2" style="font-size: 0.8rem;">image.jpg</div>
                         </div>
 
-                        <!-- Card gợi ý phù hợp nhất -->
                         <div class="card-white-sub">
                             <span class="tag-pill-pink mb-2">Gợi ý phù hợp nhất</span>
-                            
+
                             <h3 id="resMainDishName" class="result-main-dish-name">Phở bò Hà Nội</h3>
-                            
+
                             <div class="result-conf-row">
                                 <span class="text-muted" style="font-size: 0.88rem;">Độ tin cậy của gợi ý</span>
                                 <span id="resConfidenceNum" class="result-conf-number">88%</span>
                             </div>
-                            
+
                             <div class="top3-bar-track">
                                 <div id="resMainBarFill" class="top3-bar-fill-main" style="width: 88%;"></div>
                             </div>
-                            
-                            <!-- 3 món gợi ý -->
+
                             <div class="top3-list-section">
                                 <div class="top3-list-heading">3 MÓN GỢI Ý</div>
                                 <div class="top3-row-item">
@@ -265,31 +254,30 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <button type="button" class="btn-vibac-outline w-100 mt-4" id="btnResetUpload">
                                 <i class="bi bi-arrow-counterclockwise"></i> Nhận diện ảnh khác
                             </button>
                         </div>
                     </div>
-                    
-                    <!-- CỘT PHẢI (RIGHT COLUMN): CHI TIẾT VĂN HÓA ẨM THỰC CHUẨN FIGMA -->
+
                     <div class="card-detail-right">
                         <img id="resDishCoverImg" class="detail-right-img" src="{{ url_for('static', filename='img/hero-pho.jpg') }}" alt="Món ăn">
-                        
+
                         <div class="detail-tags-row">
                             <span id="resDishTypeTag" class="tag-pill-green">Món nước</span>
                             <span class="tag-pill-pink">Ẩm thực Hà Nội</span>
                         </div>
-                        
+
                         <h2 id="resDetailTitle" class="detail-dish-title">Phở bò Hà Nội</h2>
                         <div id="resDishOrigin" class="detail-origin-text">
                             <i class="bi bi-geo-alt"></i> Nguồn gốc: Hà Nội, miền Bắc Việt Nam
                         </div>
-                        
+
                         <p id="resDishDesc" class="detail-desc-paragraph">
                             Nước dùng trong, ngọt thanh từ xương bò, thơm quế hồi. Bánh phở mềm quyện cùng thịt bò và hành hoa tạo nên hương vị tinh tế của Hà Nội.
                         </p>
-                        
+
                         <div class="detail-sub-title">NGUYÊN LIỆU CHÍNH</div>
                         <div id="resIngredientsList" class="ingredients-pills-wrap">
                             <span class="ingredient-pill">Bánh phở</span>
@@ -298,12 +286,12 @@
                             <span class="ingredient-pill">Quế, hồi</span>
                             <span class="ingredient-pill">Hành hoa</span>
                         </div>
-                        
+
                         <div class="detail-sub-title">ĂN SAO CHO ĐÚNG VỊ?</div>
                         <p id="resServingGuide" class="serving-guide-text">
                             Thưởng thức khi còn nóng, thêm chanh, ớt hoặc giấm tỏi tùy khẩu vị. Có thể ăn kèm quẩy giòn.
                         </p>
-                        
+
                         <div class="calorie-info-box">
                             <i class="bi bi-fire" style="font-size: 1.3rem;"></i>
                             <div>
@@ -311,7 +299,7 @@
                                 <p class="calorie-sub">Chỉ ước tính; thay đổi theo khẩu phần và cách nấu.</p>
                             </div>
                         </div>
-                        
+
                         <div class="detail-footnote">
                             Mỗi hàng quán có một cách nấu riêng. Hãy xem gợi ý như điểm bắt đầu cho hành trình khám phá.
                         </div>
@@ -319,7 +307,6 @@
                 </div>
             </div>
 
-            <!-- ===== TRẠNG THÁI 5: ĐỘ TIN CẬY THẤP ===== -->
             <div id="state-result-low-conf" class="upload-state-view" style="display: none;">
                 <div class="mb-3">
                     <span class="sub-tag-line">NHẬN DIỆN / CẦN XÁC NHẬN</span>
@@ -333,35 +320,35 @@
                         Đây là dự đoán gần nhất, không phải kết luận chắc chắn. Ảnh có thể bị mờ, góc chụp chưa rõ, hoặc món ăn không nằm trong danh mục {{ total_dishes }} món miền Bắc.
                     </div>
                 </div>
-                
+
                 <div class="result-2-col-grid">
                     <div class="card-result-col-left">
                         <div class="card-white-sub">
                             <img id="lowUserImg" class="img-thumb-left" src="" alt="Ảnh tải lên">
-                            
+
                             <div class="tag-pill-yellow mt-3 mb-2">GỢI Ý GẦN NHẤT</div>
-                            
+
                             <h3 id="lowMainDishName" class="result-main-dish-name">Bún chả</h3>
                             <div class="result-conf-row">
                                 <span class="text-muted" style="font-size: 0.88rem;">Độ tin cậy</span>
                                 <span id="lowConfidenceNum" class="result-conf-number text-muted">24%</span>
                             </div>
-                            
+
                             <div class="top3-bar-track">
                                 <div id="lowMainBarFill" class="top3-bar-fill-main" style="width: 24%; background-color: #8C8075;"></div>
                             </div>
-                            
+
                             <div class="top3-list-section">
                                 <div class="top3-list-heading">CÁC DỰ ĐOÁN KHÁC</div>
                                 <div id="lowTop3ListContainer"></div>
                             </div>
-                            
+
                             <button type="button" class="btn-vibac w-100 mt-3" id="btnResetLow">
                                 <i class="bi bi-arrow-counterclockwise"></i> Thử lại với ảnh khác
                             </button>
                         </div>
                     </div>
-                    
+
                     <div class="card-detail-right">
                         <div class="detail-tags-row">
                             <span class="tag-pill-yellow">Thông tin tham khảo</span>
@@ -391,7 +378,6 @@
                 </div>
             </div>
 
-            <!-- ===== TRẠNG THÁI 6: THÔNG BÁO LỖI (FILE KHÔNG PHẢI ẢNH / QUÁ 5MB) ===== -->
             <div id="state-error" class="upload-state-view" style="display: none;">
                 <div class="error-notice-card">
                     <i class="bi bi-x-circle-fill" style="font-size: 1.5rem;"></i>
@@ -400,7 +386,7 @@
                         <div class="error-notice-desc" id="errDesc">Tệp tải lên không hợp lệ hoặc kích thước vượt quá giới hạn 5MB.</div>
                     </div>
                 </div>
-                
+
                 <div class="text-center mt-4">
                     <button type="button" class="btn-vibac-outline" id="btnResetError">
                         <i class="bi bi-arrow-left"></i> Thử lại với ảnh khác
@@ -409,7 +395,6 @@
             </div>
         </div>
 
-        <!-- Mẹo chụp ảnh dưới card (Figma) -->
         <div class="tip-card-bottom mt-4">
             <div class="tip-icon">💡</div>
             <div class="tip-text-wrap">

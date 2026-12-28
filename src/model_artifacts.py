@@ -1,5 +1,3 @@
-"""Package and retrieve the production inference artifacts."""
-
 import os
 import zipfile
 from pathlib import Path

@@ -1,9 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-train_production_model.py - Huấn luyện pipeline MobileNetV2 + HSV cho web
-Mô hình: SVM (RBF) + Random Forest + Soft Voting Ensemble
-"""
-
 import json
 import time
 import logging
@@ -51,7 +45,7 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def collect_training_items(raw_data_dir):
-    """Collect all unique images, excluding exact duplicates with conflicting labels."""
+
     image_paths_by_class = {
         directory.name: sorted(
             path for path in directory.iterdir()
@@ -101,7 +95,7 @@ def collect_training_items(raw_data_dir):
 
 
 def audit_training_images(items, output_csv):
-    """Write an image-quality audit for human review without silently dropping data."""
+
     records = []
     for path, label in items:
         flags = []
@@ -162,7 +156,7 @@ def audit_training_images(items, output_csv):
 def extract_dataset_features(
     items, feature_extractor, batch_size=32, augment=False, random_state=42
 ):
-    """Extract primary and baseline features from the same valid image set."""
+
     group_names = ("mobilenet", "color", "hog", "lbp", "glcm")
     feature_lists = {name: [] for name in group_names}
     labels = []
@@ -210,7 +204,7 @@ def extract_dataset_features(
 
 
 def select_svm_parameters(X_train, y_train, X_val, y_val):
-    """Choose SVM hyperparameters on validation data, never on the test set."""
+
     best_score = -1.0
     best_params = None
     for c_value in (1.0, 10.0, 50.0):
@@ -237,7 +231,7 @@ def select_svm_parameters(X_train, y_train, X_val, y_val):
 
 
 def select_random_forest_parameters(X_train, y_train, X_val, y_val):
-    """Choose a small Random Forest grid using the validation split."""
+
     best_score = -1.0
     best_params = None
     for n_estimators in (100, 200):
@@ -280,7 +274,7 @@ def run_ablation_study(
     baseline_svm_predictions,
     voting_predictions,
 ):
-    """Compare the primary and traditional feature pipelines on the same test split."""
+
     configurations = [
         ("HSV + PCA + SVM", ("color",)),
         ("HSV + HOG + PCA + SVM", ("color", "hog")),
@@ -330,10 +324,6 @@ def run_ablation_study(
     })
     return rows
 
-
-# =============================================================================
-# HUẤN LUYỆN
-# =============================================================================
 
 def main():
     print("=" * 75)
@@ -561,7 +551,7 @@ def main():
     best_voting_score = -1.0
     svm_val_probabilities = svm.predict_proba(X_val_pca)
     rf_val_probabilities = rf.predict_proba(X_val_pca)
-    for candidate_weights in ((1, 2),):   
+    for candidate_weights in ((1, 2),):
         probabilities = (
             candidate_weights[0] * svm_val_probabilities
             + candidate_weights[1] * rf_val_probabilities
@@ -650,7 +640,7 @@ def main():
             "soft_voting_weights": list(best_voting_weights),
         }, file, ensure_ascii=False, indent=2)
 
-    # Lưu features để phân tích
+
     np.save(FEATURES_DIR / "X_train.npy", X_train_pca)
     np.save(FEATURES_DIR / "y_train.npy", y_train)
     np.save(FEATURES_DIR / "X_test.npy", X_test_pca)

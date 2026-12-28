@@ -1,5 +1,3 @@
-"""Resolve the production training dataset from Kaggle or an explicit local path."""
-
 import os
 import shutil
 import tempfile
@@ -47,7 +45,7 @@ def _find_image_root(root: Path) -> Path:
 
 
 def resolve_training_data_dir() -> Path:
-    """Return the directory whose immediate children are food-class folders."""
+
     local_path = os.environ.get("FOOD_DATASET_DIR")
     if local_path:
         return _find_image_root(Path(local_path).expanduser())

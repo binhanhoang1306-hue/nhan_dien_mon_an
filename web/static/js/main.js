@@ -1,8 +1,3 @@
-/**
- * main.js - Hệ thống tương tác Vị Bắc (Chuẩn Figma 100%)
- * Quản lý đa trạng thái: Tải ảnh kéo thả -> Preview sẵn sàng -> Spinner loading -> Kết quả 2 cột / Độ tin cậy thấp / Báo lỗi.
- */
-
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('img[data-fallback-src]').forEach(image => {
         let fallbackApplied = false;
@@ -13,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Containers
     const stateUpload = document.getElementById('state-upload');
     const stateSelected = document.getElementById('state-selected');
     const stateLoading = document.getElementById('state-loading');
@@ -21,7 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const stateLowConf = document.getElementById('state-result-low-conf');
     const stateError = document.getElementById('state-error');
 
-    // Controls
     const dropArea = document.getElementById('dropArea');
     const fileInput = document.getElementById('dishFileInput');
     const btnBrowse = document.getElementById('btnBrowseFile');
@@ -38,7 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnResetEdit = document.getElementById('btnResetEdit');
     const editorStatus = document.getElementById('editorStatus');
 
-    // Previews
     const loadingImgPreview = document.getElementById('loadingImagePreview');
     const selectedFileName = document.getElementById('selectedFileName');
     const selectedFileSize = document.getElementById('selectedFileSize');
@@ -53,7 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const sourceContext = sourceCanvas.getContext('2d');
     const editorContext = editorCanvas ? editorCanvas.getContext('2d') : null;
 
-    // Switch states
     function showState(targetState) {
         const allStates = [stateUpload, stateSelected, stateLoading, stateSuccess, stateLowConf, stateError];
         allStates.forEach(st => {
@@ -193,7 +184,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Browse click
     if (btnBrowse && fileInput) {
         btnBrowse.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -208,7 +198,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Drag & Drop
         ['dragenter', 'dragover'].forEach(name => {
             dropArea.addEventListener(name, (e) => {
                 e.preventDefault();
@@ -333,7 +322,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Reset buttons
     [btnChangeImage, btnResetUpload, btnResetLow, btnTryAgain, btnResetError].forEach(btn => {
         if (btn) {
             btn.addEventListener('click', () => {
@@ -351,7 +339,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Start Prediction
     if (btnStartPredict) {
         btnStartPredict.addEventListener('click', async () => {
             if (!currentFile) return;
@@ -387,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isConfident = data.is_confident !== false && (data.confidence >= 0.50);
 
         if (isConfident) {
-            // === RENDER KẾT QUẢ THÀNH CÔNG (2 CỘT FIGMA) ===
+
             const resUserImg = document.getElementById('resUserImg');
             const resUserFileName = document.getElementById('resUserFileName');
             const resUserFileSize = document.getElementById('resUserFileSize');
@@ -398,13 +385,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (resUserImg) resUserImg.src = currentPreviewUrl;
             if (resUserFileName) resUserFileName.textContent = currentFile ? currentFile.name : 'anh-mon-an.jpg';
             if (resUserFileSize) resUserFileSize.textContent = currentFile ? formatFileSize(currentFile.size) : '';
-            
+
             const confPct = Math.round(data.confidence * 100);
             if (resMainDishName) resMainDishName.textContent = data.dish_name;
             if (resConfidenceNum) resConfidenceNum.textContent = confPct + '%';
             if (resMainBarFill) resMainBarFill.style.width = confPct + '%';
 
-            // Top 3 Breakdown
             if (data.top3 && data.top3.length > 0) {
                 const top1 = data.top3[0];
                 const top1Name = document.getElementById('top1NameMini');
@@ -435,7 +421,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (top3Bar) top3Bar.style.width = top3.confidence_pct;
             }
 
-            // Chi tiết văn hóa món ăn ở Cột phải
             const dishInfo = data.dish_info || {};
             const resDishCoverImg = document.getElementById('resDishCoverImg');
             const resDetailTitle = document.getElementById('resDetailTitle');
@@ -485,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showState(stateSuccess);
 
         } else {
-            // === RENDER TRẠNG THÁI CẦN GÓC NHÌN RÕ HƠN ===
+
             const lowUserImg = document.getElementById('lowUserImg');
             const lowMainDishName = document.getElementById('lowMainDishName');
             const lowConfidenceNum = document.getElementById('lowConfidenceNum');
@@ -550,9 +535,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // =========================================================================
-    // XỬ LÝ TRANG DANH SÁCH MÓN (/dishes)
-    // =========================================================================
     const searchDishInput = document.getElementById('searchDishInput');
     const filterPills = document.querySelectorAll('.filter-btn-pill');
     const dishCards = document.querySelectorAll('.card-dish-full');

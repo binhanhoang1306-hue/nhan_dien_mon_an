@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Measure SVM C/gamma sensitivity with stratified cross-validation."""
-
 import csv
 from pathlib import Path
 
